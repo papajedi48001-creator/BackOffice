@@ -7,10 +7,12 @@ SmartRCM On Web รันเป็น container แยก (`smartrcm-web`) บ�
 | สถานะใน BackOffice | กดเมนู SmartRCM แล้ว |
 |---|---|
 | เข้าสู่ระบบด้วย **Provider ID** หรือ **ThaID** | เข้า SmartRCM ได้ทันทีด้วยบัญชี HOSxP ที่ `opduser.cid` (หรือ `officer.officer_cid`) ตรงกับเลขบัตรของบุคลากร ถ้ามีหลายบัญชีจะให้เลือก |
-| เข้าสู่ระบบด้วยชื่อผู้ใช้/รหัสผ่าน หรือ session ที่เปิดก่อนมีคอลัมน์ `sign_in_method` | ไปหน้า login ปกติของ SmartRCM |
+| เข้าสู่ระบบด้วยชื่อผู้ใช้/รหัสผ่าน หรือ session ที่เปิดก่อนมีคอลัมน์ `sign_in_method` | ไม่ออก ticket ส่งไป `/smartrcm/` ซึ่งบน .251 ตอบ 404 (ดูด้านล่าง) |
 | ไม่มีบัญชี HOSxP ที่ใช้งานอยู่และ CID ตรงกัน | SmartRCM แจ้งว่าไม่พบบัญชี ให้ผู้ดูแล HOSxP ใส่ `opduser.cid` |
 
 สิทธิ์การใช้งานใน SmartRCM ยังตัดสินจากบัญชี HOSxP เหมือนเดิม BackOffice แค่ยืนยันตัวตนให้
+
+บน .251 SmartRCM รันด้วย `SMARTRCM_SSO_ONLY=1`: ถ้ายังไม่มี session ของ SmartRCM ทุก URL ใต้ `/smartrcm` (รวมหน้า login และ `/smartrcm/sso` ที่ไม่มี cookie) ตอบ 404 ทางเข้าเดียวคือเมนูใน BackOffice
 
 ## การส่งต่อ (ticket)
 
