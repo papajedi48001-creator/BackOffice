@@ -1,9 +1,16 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { migrationVersions, pendingMigrations, runMigrations } from './migrate';
 import type { Database } from './client';
+
+describe('migration files', () => {
+  it('keep semicolons out of comments, because runMigrations splits each file on every semicolon', () => {
+    const offending = migrationVersions.filter((version) => readFileSync(join(import.meta.dirname, '..', 'migrations', version), 'utf8').split('\n').some((line) => line.trim().startsWith('--') && line.includes(';')));
+    expect(offending).toEqual([]);
+  });
+});
 
 describe('runMigrations', () => {
   it('records and skips an already applied migration version', async () => {
