@@ -2,9 +2,11 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { AccessSubject, Session } from '@backoffice/contracts';
 import { canChooseRole, resolveActiveRole } from '../access/active-role';
 
-export interface ActiveSessionRecord { id: string; personId: string; idleSeconds: number; expired: boolean; revoked: boolean; /** The account still has a reset or HR-chosen password. */ mustChangePassword?: boolean; /** The role chosen for this session, if any. */ activeRole?: string | null; }
+/** How a session was opened. Provider ID and ThaID prove the national ID; only those may be handed to SmartRCM. */
+export type SessionSignInMethod = 'PASSWORD' | 'PROVIDER' | 'THAID';
+export interface ActiveSessionRecord { id: string; personId: string; idleSeconds: number; expired: boolean; revoked: boolean; /** Null for sessions opened before the method was recorded. */ signInMethod?: SessionSignInMethod | null; /** The account still has a reset or HR-chosen password. */ mustChangePassword?: boolean; /** The role chosen for this session, if any. */ activeRole?: string | null; }
 export interface SessionRepository {
-  insert(session: { id: string; tokenHash: string; personId: string; lifetimeSeconds: number }): Promise<void>;
+  insert(session: { id: string; tokenHash: string; personId: string; lifetimeSeconds: number; signInMethod: SessionSignInMethod | null }): Promise<void>;
   findByTokenHash(tokenHash: string): Promise<ActiveSessionRecord | null>;
   touch(sessionId: string): Promise<void>;
   revoke(sessionId: string): Promise<void>;
@@ -36,9 +38,9 @@ export class SessionService {
     return Boolean(session.mustChangePassword) && await this.passwordChangeRequired();
   }
 
-  async start(personId: string): Promise<{ token: string; maxAgeSeconds: number }> {
+  async start(personId: string, signInMethod: SessionSignInMethod | null = null): Promise<{ token: string; maxAgeSeconds: number }> {
     const token = this.createToken();
-    await this.sessions.insert({ id: this.createId(), tokenHash: hashSessionToken(token), personId, lifetimeSeconds: this.absoluteTimeoutSeconds });
+    await this.sessions.insert({ id: this.createId(), tokenHash: hashSessionToken(token), personId, lifetimeSeconds: this.absoluteTimeoutSeconds, signInMethod });
     return { token, maxAgeSeconds: this.absoluteTimeoutSeconds };
   }
 
@@ -62,6 +64,13 @@ export class SessionService {
     const previousRole = session.activeRole ?? null;
     await this.sessions.setActiveRole(session.id, role);
     return { personId: session.personId, role, previousRole };
+  }
+
+  /** How a live, usable session was opened; null when there is no such session. */
+  async signInMethod(token: string): Promise<{ personId: string; signInMethod: SessionSignInMethod | null } | null> {
+    const session = await this.findActive(token);
+    if (!session || await this.mustChange(session)) return null;
+    return { personId: session.personId, signInMethod: session.signInMethod ?? null };
   }
 
   /** The person of a signed-in session that must change its password first, else null. */

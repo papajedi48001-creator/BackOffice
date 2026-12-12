@@ -11,7 +11,7 @@ const roleKeys: Record<ManagerRole, MessageKey> = {
 /** Module names for the ผู้ทดสอบ labels; the same keys as the module registry. */
 const testedModuleKeys: Record<TesterModuleCode, MessageKey> = {
   requests: 'requests', notifications: 'notifications', hr: 'moduleHr', access: 'moduleAccess', 'room-booking': 'moduleRoomBooking',
-  leave: 'moduleLeave', 'official-travel': 'moduleTravel', inventory: 'moduleInventory', fleet: 'moduleFleet', 'mass-casualty': 'moduleMassCasualty', attendance: 'moduleAttendance', 'lab-inventory': 'moduleLabInventory', 'smart-money': 'moduleSmartMoney', 'pttype-mapping': 'modulePttypeMapping'
+  leave: 'moduleLeave', 'official-travel': 'moduleTravel', inventory: 'moduleInventory', fleet: 'moduleFleet', 'mass-casualty': 'moduleMassCasualty', attendance: 'moduleAttendance', 'lab-inventory': 'moduleLabInventory', 'smart-money': 'moduleSmartMoney', 'pttype-mapping': 'modulePttypeMapping', smartrcm: 'moduleSmartRcm'
 };
 
 /** ผู้ดูแลระบบ and each module's ผู้จัดการ, in the order the forms list them. */

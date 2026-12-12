@@ -1,9 +1,16 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { migrationVersions, pendingMigrations, runMigrations } from './migrate';
 import type { Database } from './client';
+
+describe('migration files', () => {
+  it('keep semicolons out of comments, because runMigrations splits each file on every semicolon', () => {
+    const offending = migrationVersions.filter((version) => readFileSync(join(import.meta.dirname, '..', 'migrations', version), 'utf8').split('\n').some((line) => line.trim().startsWith('--') && line.includes(';')));
+    expect(offending).toEqual([]);
+  });
+});
 
 describe('runMigrations', () => {
   it('records and skips an already applied migration version', async () => {
@@ -30,7 +37,7 @@ describe('runMigrations', () => {
     await runMigrations(database);
 
     expect(queried.some((sql) => sql.includes('CREATE TABLE IF NOT EXISTS schema_migration'))).toBe(false);
-    expect(queried.filter((sql) => sql.includes('SELECT version FROM schema_migration'))).toHaveLength(47);
+    expect(queried.filter((sql) => sql.includes('SELECT version FROM schema_migration'))).toHaveLength(48);
     expect(executed.some((sql) => sql.startsWith('ALTER TABLE notification'))).toBe(true);
     expect(executed.some((sql) => sql.includes('IF NOT EXISTS'))).toBe(true);
     expect(executed.some((sql) => sql.includes('ALTER TABLE admin_module_setting ADD COLUMN IF NOT EXISTS accent_color VARCHAR(7) NULL'))).toBe(true);
@@ -121,6 +128,8 @@ describe('runMigrations', () => {
     expect(executed.some((sql) => sql.startsWith('INSERT IGNORE INTO schema_migration') && sql.endsWith('|["0045_audit_action_target_index.sql"]'))).toBe(true);
     expect(executed.some((sql) => sql.startsWith('CREATE TABLE IF NOT EXISTS money_ofc_rep (') && sql.includes('adp_code'))).toBe(true);
     expect(executed.some((sql) => sql.startsWith('INSERT IGNORE INTO schema_migration') && sql.endsWith('|["0046_money_ofc.sql"]'))).toBe(true);
+    expect(executed.some((sql) => sql.includes('ALTER TABLE user_session ADD COLUMN IF NOT EXISTS sign_in_method'))).toBe(true);
+    expect(executed.some((sql) => sql.startsWith('INSERT IGNORE INTO schema_migration') && sql.endsWith('|["0047_session_sign_in_method.sql"]'))).toBe(true);
     expect(executed.some((sql) => sql.includes('CREATE TABLE IF NOT EXISTS organization'))).toBe(false);
   });
 

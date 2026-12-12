@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { SessionService, type AccessSubjectLoader, type ActiveSessionRecord, type SessionRepository } from './session-service';
+import { SessionService, type AccessSubjectLoader, type ActiveSessionRecord, type SessionRepository, type SessionSignInMethod } from './session-service';
 
 class MemorySessionRepository implements SessionRepository {
   readonly rows = new Map<string, ActiveSessionRecord & { tokenHash: string; lifetimeSeconds: number }>();
   readonly touched: string[] = [];
   readonly revoked: string[] = [];
-  async insert(input: { id: string; tokenHash: string; personId: string; lifetimeSeconds: number }) { this.rows.set(input.tokenHash, { ...input, idleSeconds: 0, expired: false, revoked: false }); }
+  async insert(input: { id: string; tokenHash: string; personId: string; lifetimeSeconds: number; signInMethod: SessionSignInMethod | null }) { this.rows.set(input.tokenHash, { ...input, idleSeconds: 0, expired: false, revoked: false }); }
   async findByTokenHash(tokenHash: string) { return this.rows.get(tokenHash) ?? null; }
   async touch(id: string) { this.touched.push(id); }
   readonly chosen: [string, string][] = [];
@@ -22,6 +22,25 @@ function service(repository: MemorySessionRepository, loader: AccessSubjectLoade
 }
 
 describe('SessionService', () => {
+  it('records how the person signed in and reports it only for a live session', async () => {
+    const repository = new MemorySessionRepository();
+    const sessions = service(repository);
+    const { token } = await sessions.start('person-a', 'PROVIDER');
+
+    expect([...repository.rows.values()][0]).toMatchObject({ signInMethod: 'PROVIDER' });
+    await expect(sessions.signInMethod(token)).resolves.toEqual({ personId: 'person-a', signInMethod: 'PROVIDER' });
+    await sessions.revoke(token);
+    await expect(sessions.signInMethod(token)).resolves.toBeNull();
+  });
+
+  it('reports no sign-in method for a session started without one', async () => {
+    const repository = new MemorySessionRepository();
+    const sessions = service(repository);
+    const { token } = await sessions.start('person-a');
+
+    await expect(sessions.signInMethod(token)).resolves.toEqual({ personId: 'person-a', signInMethod: null });
+  });
+
   it('stores only a hash of the token and limits the session to twelve hours', async () => {
     const repository = new MemorySessionRepository();
     const started = await service(repository).start('person-a');

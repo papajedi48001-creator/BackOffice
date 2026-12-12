@@ -128,6 +128,8 @@ for overrides in "" "${root_dir}/infra/compose/docker-compose.staging-shared-ngi
     if (env.PROVIDER_ID_HEALTH_CLIENT_ID !== "health-client-id" || env.PROVIDER_ID_CLIENT_ID !== "provider-client-id") fail("web must receive both client IDs");
     if (env.PROVIDER_ID_REDIRECT_URI !== "https://office-waritch-hosp.moph.go.th/api/auth/provider/callback") fail("web must receive PROVIDER_ID_REDIRECT_URI");
     if (env.PROVIDER_ID_HEALTH_CLIENT_SECRET_FILE !== "/run/secrets/provider_id_health_client_secret" || env.PROVIDER_ID_HEALTH_CLIENT_SECRET) fail("web must read the MOPH ID secret only from the secret file");
+    if (env.SMARTRCM_SSO_SECRET_FILE !== "/run/secrets/smartrcm_sso_secret" || env.SMARTRCM_SSO_SECRET) fail("web must read the SmartRCM hand-off secret only from the secret file");
+    if (!secrets.smartrcm_sso_secret) fail("the provider-sso override must declare the smartrcm_sso_secret secret");
     if (env.PROVIDER_ID_SECRET_KEY_FILE !== "/run/secrets/provider_id_secret_key" || env.PROVIDER_ID_SECRET_KEY) fail("web must read the Provider ID secret key only from the secret file");
     if (env.PROVIDER_ID_HEALTH_URL || env.PROVIDER_ID_API_URL) fail("the stub base-URL overrides must never reach a deployed web");
     if (!("PASSWORD_SIGN_IN" in env) || env.PASSWORD_SIGN_IN !== "") fail("web must receive PASSWORD_SIGN_IN, empty (password sign-in closed) unless the operator sets it");

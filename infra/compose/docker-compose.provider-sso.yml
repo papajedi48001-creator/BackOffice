@@ -18,10 +18,14 @@ services:
       # The key that seals secrets typed on the web (HOSxP password, ThaID, Provider ID). It rides on this file because every
       # .251 deploy uses it; docker-compose.sign-in-settings.yml alone was dropped by deploys that did not list it.
       CONNECTION_SECRET_KEY_FILE: /run/secrets/connection_secret_key
+      # เมนู SmartRCM: hands a Provider ID / ThaID session to SmartRCM On Web on the same host (docs/runbooks/smartrcm.md).
+      # Rides on this file for the same reason; the SmartRCM setup script creates the shared secret before this deploy needs it.
+      SMARTRCM_SSO_SECRET_FILE: /run/secrets/smartrcm_sso_secret
+      SMARTRCM_PATH: ${SMARTRCM_PATH:-/smartrcm}
     # The portal answers only inside the hospital, so its name is pinned to the LAN address instead of relying on DNS in Docker.
     extra_hosts:
       - "${PROVIDER_SSO_PORTAL_HOST:-aut-waritch-hosp.moph.go.th}:${PROVIDER_SSO_PORTAL_IP:-192.168.1.10}"
-    secrets: [provider_id_health_client_secret, provider_id_secret_key, connection_secret_key]
+    secrets: [provider_id_health_client_secret, provider_id_secret_key, connection_secret_key, smartrcm_sso_secret]
     # The web container calls moph.id.th and provider.id.th itself; the other networks are internal.
     networks: [egress]
 
@@ -45,3 +49,6 @@ secrets:
   # Created once by infra/scripts/setup-sign-in-settings.sh; never replace it, or every secret saved on the web becomes unreadable.
   connection_secret_key:
     file: ${CONNECTION_SECRET_KEY_FILE:-/etc/backoffice/secrets/connection_secret_key}
+  # Shared with SmartRCM On Web (its copy is /opt/smartrcm/secrets/smartrcm_sso_secret); at least 32 characters.
+  smartrcm_sso_secret:
+    file: ${SMARTRCM_SSO_SECRET_FILE:-/etc/backoffice/secrets/smartrcm_sso_secret}

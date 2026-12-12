@@ -78,6 +78,7 @@ describe('GET /api/auth/provider/callback', () => {
     expect(mocks.complete).toHaveBeenCalledWith('c');
     expect(mocks.service).toHaveBeenCalledWith(expect.anything(), 'https://provider.test');
     expect(mocks.resolve).toHaveBeenCalledWith({ issuer: 'https://provider.test', subject: 'member-1', displayName: 'สมชาย' }, { hashCid: null });
+    expect(mocks.startSession).toHaveBeenCalledWith('person-1', 'PROVIDER');
     expect(location(response)).toBe('https://backoffice.test/dashboard');
     const cookies = response.headers.getSetCookie().join('\n');
     expect(cookies).toContain('backoffice_session=session-token');

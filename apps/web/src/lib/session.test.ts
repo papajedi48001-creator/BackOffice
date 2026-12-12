@@ -35,7 +35,7 @@ describe('server-side session', () => {
   it('a reset password holds the session back only while password sign-in is open', async () => {
     const database = fakeDatabase();
     mocks.getSharedDatabase.mockReturnValue(database);
-    const { token } = await startSession('person-a');
+    const { token } = await startSession('person-a', 'PASSWORD');
     database.sessions[0]!.mustChange = 1;
     expect(await readSession(requestWithCookie(token))).toBeNull();
     expect(await readPendingPasswordChange(requestWithCookie(token))).toEqual({ personId: 'person-a' });
@@ -49,7 +49,7 @@ describe('server-side session', () => {
     const database = fakeDatabase();
     mocks.getSharedDatabase.mockReturnValue(database);
 
-    const { token, maxAgeSeconds } = await startSession('person-a');
+    const { token, maxAgeSeconds } = await startSession('person-a', 'PASSWORD');
 
     expect(maxAgeSeconds).toBe(43_200);
     expect(database.sessions[0]?.tokenHash).toBe(hashSessionToken(token));
@@ -76,7 +76,7 @@ describe('server-side session', () => {
 
   it('ends a session so its token no longer resolves', async () => {
     mocks.getSharedDatabase.mockReturnValue(fakeDatabase());
-    const { token } = await startSession('person-a');
+    const { token } = await startSession('person-a', 'PASSWORD');
 
     await expect(endSession(requestWithCookie(token))).resolves.toBe('person-a');
     await expect(readSession(requestWithCookie(token))).resolves.toBeNull();

@@ -58,7 +58,7 @@ describe('GET /api/auth/thaid/callback', () => {
     const response = await callback('code=c&state=state-1');
     expect(mocks.citizenIdForCode).toHaveBeenCalledWith('c');
     expect(mocks.resolve).toHaveBeenCalledWith(pid);
-    expect(mocks.startSession).toHaveBeenCalledWith('person-1');
+    expect(mocks.startSession).toHaveBeenCalledWith('person-1', 'THAID');
     expect(location(response)).toBe('https://backoffice.test/choose-role');
     const cookies = response.headers.getSetCookie().join('\n');
     expect(cookies).toContain('backoffice_session=session-token');

@@ -1,5 +1,5 @@
 import type { Session } from '@backoffice/contracts';
-import { DatabaseAccessSubjectLoader, DatabaseSessionRepository, SessionService } from '@backoffice/core';
+import { DatabaseAccessSubjectLoader, DatabaseSessionRepository, SessionService, type SessionSignInMethod } from '@backoffice/core';
 import type { Database } from '@backoffice/db';
 import { getSharedDatabase } from './database';
 import { isPasswordSignInOpen } from './password-sign-in';
@@ -30,10 +30,18 @@ export async function readPendingPasswordChange(request: Request): Promise<{ per
   return sessionService(database).pendingPasswordChange(token);
 }
 
-export async function startSession(personId: string): Promise<{ token: string; maxAgeSeconds: number }> {
+export async function startSession(personId: string, signInMethod: SessionSignInMethod): Promise<{ token: string; maxAgeSeconds: number }> {
   const database = getSharedDatabase();
   if (!database) throw new Error('SESSION_STORE_UNAVAILABLE');
-  return sessionService(database).start(personId);
+  return sessionService(database).start(personId, signInMethod);
+}
+
+/** The signed-in person and how they signed in; null without a live session. */
+export async function readSignInMethod(request: Request): Promise<{ personId: string; signInMethod: SessionSignInMethod | null } | null> {
+  const token = readSessionToken(request);
+  const database = token ? getSharedDatabase() : null;
+  if (!token || !database) return null;
+  return sessionService(database).signInMethod(token);
 }
 
 export async function endSession(request: Request): Promise<string | null> {

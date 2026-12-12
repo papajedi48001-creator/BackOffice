@@ -184,7 +184,7 @@ describeWithDatabase('room booking on MariaDB', () => {
       const room = await createRoom();
       const booking = await filedWithHead(booker, input(room.id, ['2026-12-09']));
 
-      expect((await new RoomBookingQueries(database).pendingForApprover(approver)).map((entry) => entry.id)).toContain(booking.id);
+      expect((await new RoomBookingQueries(database).pendingForApprover(approver, new Date('2026-12-01T00:00:00Z'))).map((entry) => entry.id)).toContain(booking.id);
       await expect(service().decide(manager, { bookingId: booking.id, decision: 'APPROVE' })).resolves.toMatchObject({ status: 'APPROVED' });
 
       expect(await bookingStatus(booking.id)).toBe('APPROVED');
