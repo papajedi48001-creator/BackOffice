@@ -65,7 +65,7 @@ export async function GET(request: Request): Promise<Response> {
       response.cookies.set(providerTicketCookie, result.ticket, providerCookieOptions('/'));
       return response;
     }
-    const session = await startSession(result.personId);
+    const session = await startSession(result.personId, 'PROVIDER');
     const response = NextResponse.redirect(publicUrl(await afterSignInPath(database, session.token), request, config.redirectUri), 303);
     response.cookies.set(providerFlowCookie, '', { ...providerCookieOptions(providerFlowPath), maxAge: 0 });
     response.cookies.set(sessionCookieName, session.token, sessionCookieOptions(session.maxAgeSeconds));

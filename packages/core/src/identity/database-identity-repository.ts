@@ -1,21 +1,21 @@
 import type { AccessSubject } from '@backoffice/contracts';
 import type { Database } from '@backoffice/db';
 import type { LocalAccount, LocalAccountRepository, LoginThrottle } from './auth-service';
-import type { AccessSubjectLoader, ActiveSessionRecord, SessionRepository } from './session-service';
+import type { AccessSubjectLoader, ActiveSessionRecord, SessionRepository, SessionSignInMethod } from './session-service';
 
 export class DatabaseSessionRepository implements SessionRepository {
   constructor(private readonly database: Pick<Database, 'execute' | 'query'>) {}
 
-  async insert(session: { id: string; tokenHash: string; personId: string; lifetimeSeconds: number }): Promise<void> {
-    await this.database.execute('INSERT INTO user_session (id, token_hash, person_id, created_at, last_seen_at, expires_at, revoked_at) VALUES (?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP(), UTC_TIMESTAMP() + INTERVAL ? SECOND, NULL)', [session.id, session.tokenHash, session.personId, session.lifetimeSeconds]);
+  async insert(session: { id: string; tokenHash: string; personId: string; lifetimeSeconds: number; signInMethod: SessionSignInMethod | null }): Promise<void> {
+    await this.database.execute('INSERT INTO user_session (id, token_hash, person_id, created_at, last_seen_at, expires_at, revoked_at, sign_in_method) VALUES (?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP(), UTC_TIMESTAMP() + INTERVAL ? SECOND, NULL, ?)', [session.id, session.tokenHash, session.personId, session.lifetimeSeconds, session.signInMethod]);
   }
 
   async findByTokenHash(tokenHash: string): Promise<ActiveSessionRecord | null> {
-    const row = (await this.database.query<{ id: string; personId: string; idleSeconds: number | string; expired: number | string; revoked: number | string; mustChange: number | string | null; activeRole: string | null }>(
-      `SELECT s.id, s.person_id AS personId, TIMESTAMPDIFF(SECOND, s.last_seen_at, UTC_TIMESTAMP()) AS idleSeconds, s.expires_at <= UTC_TIMESTAMP() AS expired, s.revoked_at IS NOT NULL AS revoked, s.active_role AS activeRole,
+    const row = (await this.database.query<{ id: string; personId: string; idleSeconds: number | string; expired: number | string; revoked: number | string; mustChange: number | string | null; activeRole: string | null; signInMethod: string | null }>(
+      `SELECT s.id, s.person_id AS personId, TIMESTAMPDIFF(SECOND, s.last_seen_at, UTC_TIMESTAMP()) AS idleSeconds, s.expires_at <= UTC_TIMESTAMP() AS expired, s.revoked_at IS NOT NULL AS revoked, s.active_role AS activeRole, s.sign_in_method AS signInMethod,
          (SELECT MAX(a.must_change_password) FROM local_account a WHERE a.person_id = s.person_id) AS mustChange
        FROM user_session s WHERE s.token_hash = ? LIMIT 1`, [tokenHash]))[0];
-    return row ? { id: row.id, personId: row.personId, idleSeconds: Number(row.idleSeconds), expired: Number(row.expired) === 1, revoked: Number(row.revoked) === 1, mustChangePassword: Number(row.mustChange ?? 0) === 1, activeRole: row.activeRole ?? null } : null;
+    return row ? { id: row.id, personId: row.personId, idleSeconds: Number(row.idleSeconds), expired: Number(row.expired) === 1, revoked: Number(row.revoked) === 1, mustChangePassword: Number(row.mustChange ?? 0) === 1, activeRole: row.activeRole ?? null, signInMethod: signInMethodOf(row.signInMethod) } : null;
   }
 
   async touch(sessionId: string): Promise<void> {
@@ -29,6 +29,10 @@ export class DatabaseSessionRepository implements SessionRepository {
   async revoke(sessionId: string): Promise<void> {
     await this.database.execute('UPDATE user_session SET revoked_at = UTC_TIMESTAMP() WHERE id = ? AND revoked_at IS NULL', [sessionId]);
   }
+}
+
+function signInMethodOf(value: string | null): SessionSignInMethod | null {
+  return value === 'PASSWORD' || value === 'PROVIDER' || value === 'THAID' ? value : null;
 }
 
 export class DatabaseAccessSubjectLoader implements AccessSubjectLoader {

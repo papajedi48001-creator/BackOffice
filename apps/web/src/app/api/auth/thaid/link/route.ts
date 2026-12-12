@@ -32,7 +32,7 @@ export async function POST(request: Request): Promise<Response> {
     try {
       await new AuditService(new DatabaseAuditRepository(database)).recordAudit({ actorPersonId: link.personId, action: 'identity.thaid_login', targetType: 'person', targetId: link.personId, result: 'SUCCESS', metadata: { stage: 'link' } });
     } catch { /* the link itself is already audited; a sign-in audit outage must not strand the person */ }
-    const session = await startSession(link.personId);
+    const session = await startSession(link.personId, 'THAID');
     const response = NextResponse.json({ next: await afterSignInPath(database, session.token) });
     response.cookies.set(thaidLinkCookie, '', { ...thaidCookieOptions('/'), maxAge: 0 });
     response.cookies.set(providerTicketCookie, '', { ...providerCookieOptions('/'), maxAge: 0 });

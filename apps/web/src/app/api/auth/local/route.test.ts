@@ -35,7 +35,7 @@ describe('POST /api/auth/local', () => {
     const response = await login();
 
     expect(response.status).toBe(200);
-    expect(mocks.startSession).toHaveBeenCalledWith('person-a');
+    expect(mocks.startSession).toHaveBeenCalledWith('person-a', 'PASSWORD');
     const cookie = response.headers.get('set-cookie') ?? '';
     expect(cookie).toContain('backoffice_session=opaque-token');
     expect(cookie).toContain('Max-Age=43200');

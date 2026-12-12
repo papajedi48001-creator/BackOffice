@@ -30,7 +30,7 @@ describe('POST /api/auth/thaid/link', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ next: '/choose-role' });
     expect(mocks.linkPending).toHaveBeenCalledWith('ticket-1', 'person-1');
-    expect(mocks.startSession).toHaveBeenCalledWith('person-1');
+    expect(mocks.startSession).toHaveBeenCalledWith('person-1', 'THAID');
     expect(mocks.recordAudit).toHaveBeenCalledWith(expect.objectContaining({ action: 'identity.thaid_login', actorPersonId: 'person-1', targetId: 'person-1', result: 'SUCCESS', metadata: { stage: 'link' } }));
     const cookies = response.headers.getSetCookie().join('\n');
     expect(cookies).toMatch(/backoffice_thaid_link=;/);

@@ -76,7 +76,7 @@ export async function GET(request: Request): Promise<Response> {
     }
     const result = await service.resolve(citizenId);
     if (result.kind !== 'active') return back(config.redirectUri, purpose, result.kind);
-    const session = await startSession(result.personId);
+    const session = await startSession(result.personId, 'THAID');
     const response = NextResponse.redirect(publicUrl(await afterSignInPath(database, session.token), config.redirectUri), 303);
     response.cookies.set(thaidFlowCookie, '', { ...thaidCookieOptions(thaidFlowPath), maxAge: 0 });
     response.cookies.set(sessionCookieName, session.token, sessionCookieOptions(session.maxAgeSeconds));
