@@ -8,13 +8,28 @@ const hrefs = (value: AccessSubject) => navigationFor(value).map((item) => item.
 const sectionHrefs = (code: string, value: AccessSubject) => moduleSections(code, value).map((section) => section.href);
 
 describe('module registry', () => {
+  it('lists SmartRCM for everyone, opening through the hand-off route, only while the link is configured', async () => {
+    const entry = moduleRegistry.find((item) => item.code === 'smartrcm')!;
+    expect(entry).toMatchObject({ href: '/smartrcm', openHref: '/api/smartrcm/launch', status: 'live' });
+    expect(entry.visible({ authenticated: true, personId: 'p', roles: [], dataOwnerModules: [] } as never)).toBe(true);
+    const before = process.env.SMARTRCM_SSO_SECRET;
+    try {
+      delete process.env.SMARTRCM_SSO_SECRET;
+      await expect(entry.available!({} as never, {} as never)).resolves.toBe(false);
+      process.env.SMARTRCM_SSO_SECRET = 'x'.repeat(40);
+      await expect(entry.available!({} as never, {} as never)).resolves.toBe(true);
+    } finally {
+      if (before === undefined) delete process.env.SMARTRCM_SSO_SECRET; else process.env.SMARTRCM_SSO_SECRET = before;
+    }
+  });
+
   it('has unique codes and hrefs', () => {
     expect(new Set(moduleRegistry.map((entry) => entry.code)).size).toBe(moduleRegistry.length);
     expect(new Set(moduleRegistry.map((entry) => entry.href)).size).toBe(moduleRegistry.length);
   });
 
   it('shows one entry per module and only their own profile under HR to a user without roles', () => {
-    expect(hrefs(subject())).toEqual(['/dashboard', '/requests', '/notifications', '/hr', '/access', '/rooms', '/leave', '/travel', '/fleet', '/mci', '/lab', '/money']);
+    expect(hrefs(subject())).toEqual(['/dashboard', '/requests', '/notifications', '/hr', '/access', '/rooms', '/leave', '/travel', '/fleet', '/mci', '/lab', '/money', '/smartrcm']);
     expect(sectionHrefs('access', subject())).toEqual(['/access/audit']);
     expect(sectionHrefs('hr', subject())).toEqual(['/hr/me']);
   });

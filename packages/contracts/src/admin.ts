@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Live modules that can have ผู้ทดสอบ: every live module but `admin`, in registry order. Each gets a `<code>-tester` role. */
-export const testerModuleCodes = ['requests', 'notifications', 'hr', 'access', 'room-booking', 'leave', 'official-travel', 'inventory', 'fleet', 'mass-casualty', 'attendance', 'lab-inventory', 'smart-money', 'pttype-mapping'] as const;
+export const testerModuleCodes = ['requests', 'notifications', 'hr', 'access', 'room-booking', 'leave', 'official-travel', 'inventory', 'fleet', 'mass-casualty', 'attendance', 'lab-inventory', 'smart-money', 'pttype-mapping', 'smartrcm'] as const;
 export type TesterModuleCode = (typeof testerModuleCodes)[number];
 export type TesterRole = `${TesterModuleCode}-tester`;
 const testerRoles = testerModuleCodes.map((code) => `${code}-tester` as TesterRole) as [TesterRole, ...TesterRole[]];

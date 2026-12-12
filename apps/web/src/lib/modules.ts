@@ -5,6 +5,7 @@ import { t, type MessageKey } from '@backoffice/i18n';
 import type { NavigationItem } from '../components/app-shell';
 import { matchModule } from './module-theme';
 import { canInventory } from './inventory-access';
+import { smartRcmConfig } from './smartrcm';
 
 export type ModuleGroup = 'mine' | 'people' | 'services' | 'governance';
 /** The icon list lives in contracts so ตั้งค่าโปรแกรม can validate a chosen icon on the server. */
@@ -218,6 +219,9 @@ export const moduleRegistry: readonly ModuleEntry[] = [
     { href: '/pttype-mapping/board', labelKey: 'pttypeMappingBoard', visible: canManagePttypeMapping },
     { href: '/pttype-mapping/history', labelKey: 'pttypeMappingHistory', visible: canManagePttypeMapping }
   ]),
+  // SmartRCM On Web runs beside BackOffice under /smartrcm. The menu opens it through the hand-off route; SmartRCM itself
+  // decides access from the person's HOSxP account. Shown only while SMARTRCM_SSO_SECRET is set.
+  { code: 'smartrcm', href: '/smartrcm', openHref: '/api/smartrcm/launch', labelKey: 'moduleSmartRcm', descriptionKey: 'moduleSmartRcmDescription', icon: 'chart', group: 'services', status: 'live', visible: everyone, available: async () => smartRcmConfig() !== null },
   // ผู้ดูแลระบบ only. A new admin page is one more section here and one page under app/(app)/admin.
   withSections({ code: 'admin', href: '/admin', labelKey: 'moduleAdmin', descriptionKey: 'moduleAdminDescription', icon: 'settings', group: 'governance', status: 'live' }, [
     { href: '/admin/connections', labelKey: 'adminConnections', visible: isAdmin },
