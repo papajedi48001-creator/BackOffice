@@ -1,6 +1,6 @@
 # Monitor IPD Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** A Smart Money page `/money/ipd` that imports IP e-Claim REP and IPUCS Statement files and shows the Gemini
 dashboard (ภาพรวม · แยกกลุ่มกองทุน · รายงาน STM · Home ward · รายผู้ป่วย) for a range of วันจำหน่าย.
@@ -45,10 +45,10 @@ HN come live from HOSxP (`ipd-reader`); the web page renders a client dashboard.
 - `parseIpdRep(sheets): { ok: true; lines: IpdRepLine[] } | { ok: false; message }`
 - `parseIpdStm(sheets): { ok: true; doc: IpdStmDoc; lines: IpdStmLine[] } | { ok: false; message }`
 
-- [ ] Test `parseIpdRep` on a made-up Detail shaped like the sample (header labels in rows h..h+2, `รวมยอดเรียกเก็บ` found by prefix, `Remark` trimmed): two rows → claim 10123, net 1812.87, rate 3069.02, adjrw2 0.5907, dischargeDate `2026-09-07`, remark `HOMEWARD`, error `''` for `-`; legend rows skipped.
-- [ ] Test `parseIpdStm` on made-up sheets: doc `11093_IPUCS256810_01`, salaryDeduct 712841, rows from `… 1 IP` and `… 2 IP`, numbers `"8,350.00"` → 8350 and `".9877"` → 0.9877, appeal sheet with only `รวม` → no rows; kind `appeal` for rows on the appeal sheet.
-- [ ] Run `pnpm --filter @backoffice/core exec vitest run src/smart-money/ipd-report.test.ts` → FAIL, implement, → PASS.
-- [ ] Commit `feat(money): parse IP REP and IPUCS Statement`.
+- [x] Test `parseIpdRep` on a made-up Detail shaped like the sample (header labels in rows h..h+2, `รวมยอดเรียกเก็บ` found by prefix, `Remark` trimmed): two rows → claim 10123, net 1812.87, rate 3069.02, adjrw2 0.5907, dischargeDate `2026-09-07`, remark `HOMEWARD`, error `''` for `-`; legend rows skipped.
+- [x] Test `parseIpdStm` on made-up sheets: doc `11093_IPUCS256810_01`, salaryDeduct 712841, rows from `… 1 IP` and `… 2 IP`, numbers `"8,350.00"` → 8350 and `".9877"` → 0.9877, appeal sheet with only `รวม` → no rows; kind `appeal` for rows on the appeal sheet.
+- [x] Run `pnpm --filter @backoffice/core exec vitest run src/smart-money/ipd-report.test.ts` → FAIL, implement, → PASS.
+- [x] Commit `feat(money): parse IP REP and IPUCS Statement`.
 
 ### Task 2: Contract, migration, store (contracts + db + core `ipd-service` upload)
 
@@ -56,9 +56,9 @@ HN come live from HOSxP (`ipd-reader`); the web page renders a client dashboard.
 
 **Produces:** `IpdService(database, resolveConnection, nameReader, createId?)`, `upload(subject, input: IpdUpload): Promise<{ ok: true; kind; rows; replaced: boolean } | { ok: false; code: 'FORBIDDEN' } | { ok: false; code: 'INVALID_REPORT'; message }>`.
 
-- [ ] Tests: contract accepts a 120-cell row and refuses 9 sheets / extra key; migration listed; integration: upload REP twice → same row count, `replaced: true` second time; STM replaces by doc_no; non-manager FORBIDDEN; audit `money.ipd.upload` metadata `{kind, rows, replaced}` only.
-- [ ] Run contracts/db/core unit tests → FAIL, implement, → PASS (integration runs only with `DATABASE_URL`).
-- [ ] Commit `feat(money): store IP REP and Statement rows`.
+- [x] Tests: contract accepts a 120-cell row and refuses 9 sheets / extra key; migration listed; integration: upload REP twice → same row count, `replaced: true` second time; STM replaces by doc_no; non-manager FORBIDDEN; audit `money.ipd.upload` metadata `{kind, rows, replaced}` only.
+- [x] Run contracts/db/core unit tests → FAIL, implement, → PASS (integration runs only with `DATABASE_URL`).
+- [x] Commit `feat(money): store IP REP and Statement rows`.
 
 ### Task 3: Summary and load (core `ipd-summary`, `ipd-reader`, service `load`)
 
@@ -72,17 +72,17 @@ HN come live from HOSxP (`ipd-reader`); the web page renders a client dashboard.
   `homeward: Row[]`, `admissions: { an, hn, name, dischargeDate, drg, adjrw2, claim, repNet, stmTotal, status: 'paid'|'waiting'|'error', errors, repNos, periods }[]`.
 - `IpdNameReader = (connection, ans: string[]) => Promise<{ an; hn; name }[]>` reading `ipt` + `patient`.
 - `load(subject, start, end): Promise<{ ok: true; summary; updatedAt; names: 'ok'|'not-configured'|'failed' } | { ok: false; code: 'FORBIDDEN' }>` — rows filtered by `discharge_date BETWEEN start AND end`; docs = those with a row in range.
-- [ ] Tests: the sample-shaped numbers give groups 61/7/4 style counts on a small fixture; status rules (in STM → paid; REP error ≠ '' → error; else waiting); STM-only AN appears with status paid; name reader failure → names `failed`, summary still built.
-- [ ] Commit `feat(money): Monitor IPD summary and load`.
+- [x] Tests: the sample-shaped numbers give groups 61/7/4 style counts on a small fixture; status rules (in STM → paid; REP error ≠ '' → error; else waiting); STM-only AN appears with status paid; name reader failure → names `failed`, summary still built.
+- [x] Commit `feat(money): Monitor IPD summary and load`.
 
 ### Task 4: Web — route, page, upload, dashboard, menu
 
 **Files:** Create `apps/web/src/app/api/money/ipd/route.ts` (+test, as OFC route with `MAX_BODY` 16 MB), `apps/web/src/lib/money/ipd-sheet.ts` (+test: keeps `Detail`, `รายงานพึงรับ`, `รายละเอียด(…)` sheets, blanks 13-digit), `apps/web/src/app/(app)/money/ipd/{page.tsx, ipd-load.ts, ipd-upload.tsx, ipd-dashboard.tsx, ipd-dashboard.test.tsx}`; modify `lib/hosxp.ts` (`ipdService`), `lib/modules.ts` (+test) menu `/money/ipd` label `moneyIpd` = `Monitor IPD`, `packages/i18n/src/th.ts`, `styles.css` if needed.
 - Default range when no `start`/`end`: ปีงบที่แล้ว preset.
-- [ ] Tests: dashboard renders 5 tabs, group cards, STM per-REP table filtered by search, Home ward list, status chip filter, empty message; route 401/403-before-body/400/200; menu shows `/money/ipd` for a member with `ipd`.
-- [ ] Commit `feat(money): Monitor IPD page`.
+- [x] Tests: dashboard renders 5 tabs, group cards, STM per-REP table filtered by search, Home ward list, status chip filter, empty message; route 401/403-before-body/400/200; menu shows `/money/ipd` for a member with `ipd`.
+- [x] Commit `feat(money): Monitor IPD page`.
 
 ### Task 5: Verify
 
-- [ ] `pnpm lint && pnpm typecheck && pnpm test`, `git diff --check`; integration with MariaDB if available, else say skipped.
-- [ ] Load the two real sample files through the parser in a script and compare with the Gemini numbers (391 / 2,152,715.02 / 1,439,874.02; 72 / 423,986.00 / 253,456.50; groups 61·7·4).
+- [x] `pnpm lint && pnpm typecheck && pnpm test`, `git diff --check`; integration with MariaDB if available, else say skipped.
+- [x] Load the two real sample files through the parser in a script and compare with the Gemini numbers (391 / 2,152,715.02 / 1,439,874.02; 72 / 423,986.00 / 253,456.50; groups 61·7·4).

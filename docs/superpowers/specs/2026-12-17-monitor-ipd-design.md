@@ -78,8 +78,9 @@ No PID, name or HN is stored (as Monitor Instrument OFC); the browser blanks 13-
 
 - Group rule: Remark `HOMEWARD` first, then อัตราจ่าย ≥ 9,600 = ต่างจังหวัด/สิทธิว่าง, else ในจังหวัด. Reproduces the Gemini
   numbers (61 / 7 / 4 ราย; 168,304.84 / 56,917.26 / 28,234.40 บาท).
-- หักเงินเดือน is only per Statement, so a range that cuts a Statement still shows that Statement's whole deduction (noted on
-  the card).
+- หักเงินเดือน is only per Statement. When the range holds only part of a Statement (fewer rows than its จำนวนราย), the
+  deduction counted is its share by ยอดชดเชย, and the card says so; the sample STM 256810 has discharges from Sep–Oct 2025,
+  so ปีงบที่แล้ว (FY2569) holds 254 of its 391 rows.
 - งวด STM shows the doc number without the hcode (`IPUCS256810_01`).
 - The Gemini "พิมพ์รายงาน" button is left out (the browser print works).
 
