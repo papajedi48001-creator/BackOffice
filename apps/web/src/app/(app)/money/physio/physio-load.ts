@@ -1,0 +1,21 @@
+import { summarizePhysio, ttmPresets, ttmRange, ttmRules, type PhysioSummary, type TtmPreset } from '@backoffice/core';
+import type { Database } from '@backoffice/db';
+import { bangkokToday } from '../../../../lib/bangkok-time';
+import { physioService } from '../../../../lib/hosxp';
+import { ttmSettingsFromEnv } from '../../../../lib/money/ttm-config';
+import { readRuntimeValue } from '../../../../lib/runtime-env';
+
+export type PhysioOutcome = { kind: 'data'; summary: PhysioSummary } | { kind: 'error'; code: 'NOT_CONFIGURED' | 'HOSXP_FAILED' };
+export type PhysioPageData = { start: string; end: string; presets: TtmPreset[]; afterFrom: string; outcome: PhysioOutcome };
+
+const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? '';
+
+/** The range fixed as on the แพทย์แผนไทย page (default เดือนนี้), its สิทธิ/นอกเวลา settings, and แผนก 015 read live from HOSxP. */
+export async function loadPhysioPage(database: Database, params: Record<string, string | string[] | undefined>): Promise<PhysioPageData> {
+  const today = bangkokToday();
+  const { start, end } = ttmRange({ start: one(params.start), end: one(params.end) }, today);
+  const rules = ttmRules(ttmSettingsFromEnv(readRuntimeValue));
+  const loaded = await physioService(database).load(start, end, today);
+  const outcome: PhysioOutcome = loaded.ok ? { kind: 'data', summary: summarizePhysio(loaded.data, rules) } : { kind: 'error', code: loaded.code };
+  return { start, end, presets: ttmPresets(today), afterFrom: rules.afterHoursFrom, outcome };
+}

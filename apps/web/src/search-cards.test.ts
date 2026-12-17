@@ -20,7 +20,9 @@ const exempt = new Set(['app/(app)/admin/person-picker.tsx', 'app/(app)/fleet/se
   'app/(app)/money/ttm/ttm-dashboard.tsx',
   'app/(app)/money/ttm/mapping/ttm-item-table.tsx',
   // The drug search of การจ่ายยาสมุนไพร (รายยาสมุนไพร), under its date filter search-card.
-  'app/(app)/money/herb/herb-dashboard.tsx']);
+  'app/(app)/money/herb/herb-dashboard.tsx',
+  // The รายชื่อผู้รับบริการ search of monitor กายภาพบำบัด, under its date filter search-card.
+  'app/(app)/money/physio/physio-dashboard.tsx']);
 const filterForms = [/method="get"/, /type="search"/, /className="(?:leave|lab|money-date)-filter"/];
 
 function sources(directory: string): string[] {
