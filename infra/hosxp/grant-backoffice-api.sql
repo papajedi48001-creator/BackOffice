@@ -9,7 +9,7 @@ USE hos;
 -- วันหยุด (holidays)
 GRANT SELECT ON holiday TO 'backoffice_api'@'%';
 
--- Smart Money: ทันตกรรม, แพทย์แผนไทย, การจ่ายยาสมุนไพร
+-- Smart Money: ทันตกรรม, แพทย์แผนไทย, การจ่ายยาสมุนไพร, กายภาพบำบัด
 GRANT SELECT ON doctor TO 'backoffice_api'@'%';
 GRANT SELECT ON drugitems TO 'backoffice_api'@'%';
 GRANT SELECT ON dtmain TO 'backoffice_api'@'%';
@@ -21,6 +21,8 @@ GRANT SELECT ON icd101 TO 'backoffice_api'@'%';
 GRANT SELECT ON income TO 'backoffice_api'@'%';
 GRANT SELECT ON ipt TO 'backoffice_api'@'%';
 GRANT SELECT ON nondrugitems TO 'backoffice_api'@'%';
+-- monitor กายภาพบำบัด: นัดหมายแผนก 015 for อัตราขาดนัด
+GRANT SELECT ON oapp TO 'backoffice_api'@'%';
 GRANT SELECT ON opitemrece TO 'backoffice_api'@'%';
 GRANT SELECT ON ovst TO 'backoffice_api'@'%';
 GRANT SELECT ON ovstdiag TO 'backoffice_api'@'%';

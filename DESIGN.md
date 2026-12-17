@@ -109,6 +109,7 @@ signature ของระบบคือ “สถานะงานเป็น
 - ปุ่มยกขึ้น 1px ตอน hover และย่อ `scale(.98)` ตอนกด เมนูซ้ายเลื่อนขวา 2px ตอน hover
 - ข้อความผิดพลาด (`.form-error`, `.room-conflicts`, `.chat-error`) เลื่อนเข้าจากซ้าย (`slide-in`)
 - popup `ActionDialog`/`FormDialog` ใช้ `dialog-in` และพื้นหลัง `backdrop-in` เดิม การปิดยังทำได้จากปุ่มเท่านั้น
+- ข้อยกเว้น: dashboard ของ monitor กายภาพบำบัด (`/money/physio`, `.physio-hero`) ใช้แบบ A2 "สดใสมีชีวิต" ที่ wasan เลือกเมื่อ 17 ธ.ค. 2569: การ์ดลอยขึ้นทีละใบ ตัวเลขนับขึ้น กราฟวงกลมกวาดเข้า แท่งยืด เข็มเกจแกว่ง (เกิน 400ms และเด้งได้) ไอคอนขยับและแสงพื้นหลังลอยช้า ๆ ตลอด สีการ์ดมาจาก token `--chart-*` พื้นและตัวเลขใช้ gradient ได้เฉพาะในกล่องนี้ ทั้งหมดปิดเมื่อ `prefers-reduced-motion`
 - `prefers-reduced-motion: reduce` ปิด animation และ transition ทั้งหมดด้วยกฎเดียว (มีเทสต์ `apps/web/src/app/styles-motion.test.ts`)
 
 ## Do's and Don'ts

@@ -15,7 +15,7 @@ describe('Smart Money access', () => {
   it('lets a manager open every page and manage', () => {
     expect(moneyCan(null, true, 'dental')).toBe(true);
     expect(moneyCan(null, true, 'manage')).toBe(true);
-    expect(moneyVisiblePages(null, true)).toEqual(['dental', 'nhso', 'fdh', 'disability', 'ttm', 'herb', 'ofc', 'ipd']);
+    expect(moneyVisiblePages(null, true)).toEqual(['dental', 'nhso', 'fdh', 'disability', 'ttm', 'herb', 'ofc', 'ipd', 'physio']);
   });
 
   it('lets a member open only their pages and never manage', () => {

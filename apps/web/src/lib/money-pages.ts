@@ -7,6 +7,7 @@ export const MONEY_PAGES: Readonly<Record<MoneyPage, { href: string; title: stri
   fdh: { href: '/money/fdh', title: 'ติดตามกองทุนย่อย FDH', description: 'ชน REP กับ STM ของ FDH ด้วย VN ติดตามสถานะ ยอดรายกองทุนย่อย รายบุคคล และ Error Code' },
   disability: { href: '/money/disability', title: 'กองทุนฟื้นฟูสมรรถภาพ', description: 'Monitor IMC (ทะเบียน IMC เหลืออีกกี่วัน เรียกเก็บเทียบ REP) Monitor Instrument OFC และจำนวนครั้งและราคาขอเบิก (AE) / พึงเบิก (AF) ของบริการฟื้นฟูสมรรถภาพ แยกตามบริการ ปีงบ วัน หรือช่วงเวลา' },
   ttm: { href: '/money/ttm', title: 'monitor แพทย์แผนไทย', description: 'สรุปผลการดำเนินงานแพทย์แผนไทยจาก HOSxP: คน ค่านวด/ประคบ/อบ/หัตถการ ยาสมุนไพร แยกตามสิทธิ รายวัน รายเดือน รายปีงบ' },
+  physio: { href: '/money/physio', title: 'monitor กายภาพบำบัด', description: 'สรุปงานกายภาพบำบัด (แผนก 015) จาก HOSxP: ผู้รับบริการ กลุ่มโรค ภาระงาน การใช้เครื่องมือ สิทธิและรายได้ รายวัน รายเดือน รายปีงบ' },
   herb: { href: '/money/herb', title: 'การจ่ายยาสมุนไพร', description: 'ยาสมุนไพรทุกรายการ ทุกแผนก: จำนวนครั้ง ต้นทุน มูลค่าจริง คาดการณ์ ontop และรับจริงจาก REP แยกรายยาและสิทธิ' },
   ofc: { href: '/money/disability?tab=ofc', title: 'Monitor Instrument OFC', description: 'ผู้ป่วยสิทธิข้าราชการ (OFC) ที่ได้รับอุปกรณ์บำบัดรักษา (ADP 8610) จาก HOSxP: คน ครั้ง ชิ้น เรียกเก็บ เทียบผล REP และ Statement' },
   ipd: { href: '/money/ipd', title: 'Monitor IPD', description: 'ผู้ป่วยใน UC: นำเข้า REP e-Claim และ Statement (IPUCS) แยกกลุ่มกองทุน Home ward ราย REP และสถานะรายผู้ป่วย ตามช่วงวันจำหน่าย' }
