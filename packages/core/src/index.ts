@@ -170,6 +170,7 @@ export * from './smart-money/ofc-report';
 export * from './smart-money/ofc-summary';
 export * from './smart-money/ofc-service';
 export * from './smart-money/ofc-reader';
+export * from './smart-money/ipd-report';
 export { recordDentalExport } from './smart-money/money-db';
 export * from './pttype-mapping/pttype-mapping-access';
 export * from './pttype-mapping/pttype-mapping-hosxp';
