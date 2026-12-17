@@ -5,7 +5,8 @@ import type { Database } from '@backoffice/db';
  * the way many HOSxP installs store Thai, so the reader's Thai repair is exercised too. Used by the reader test and screenshots.
  */
 export const FAKE_HOSXP_TABLES = [
-  'CREATE TABLE ovst (vn VARCHAR(13) PRIMARY KEY, hn VARCHAR(9) NOT NULL, vstdate DATE NOT NULL, pttype VARCHAR(2) NULL, an VARCHAR(9) NULL) DEFAULT CHARSET=latin1',
+  'CREATE TABLE ovst (vn VARCHAR(13) PRIMARY KEY, hn VARCHAR(9) NOT NULL, vstdate DATE NOT NULL, vsttime TIME NULL, doctor VARCHAR(7) NULL, main_dep VARCHAR(3) NULL, pttype VARCHAR(2) NULL, an VARCHAR(9) NULL) DEFAULT CHARSET=latin1',
+  'CREATE TABLE oapp (oapp_id INT AUTO_INCREMENT PRIMARY KEY, hn VARCHAR(9) NOT NULL, nextdate DATE NULL, depcode VARCHAR(3) NULL) DEFAULT CHARSET=latin1',
   'CREATE TABLE ovstdiag (ovst_diag_id INT AUTO_INCREMENT PRIMARY KEY, vn VARCHAR(13) NOT NULL, icd10 VARCHAR(9) NOT NULL, diagtype VARCHAR(1) NULL) DEFAULT CHARSET=latin1',
   'CREATE TABLE dtmain (dtmain_id INT AUTO_INCREMENT PRIMARY KEY, vn VARCHAR(13) NOT NULL, hn VARCHAR(9) NOT NULL, vstdate DATE NOT NULL, doctor VARCHAR(7) NULL, doctor_helper VARCHAR(7) NULL) DEFAULT CHARSET=latin1',
   'CREATE TABLE doctor (code VARCHAR(7) PRIMARY KEY, name VARCHAR(250) NULL) DEFAULT CHARSET=latin1',
@@ -34,7 +35,7 @@ export const tis = (text: string) => Buffer.from([...text].map((ch) => { const c
  * `diags[0]` is the main diagnosis (`diagtype` '1'), the rest '2'. `dental` lists the `dtmain` rows as [doctor, helper] codes;
  * a visit without any is not dental work. `icodes` go into `opitemrece`, as a code or [code, sum_price].
  */
-export type FakeVisit = { vn: string; hn: string; vstdate: string; pttype: string; an?: string; diags: string[]; inc: number[]; paid: number; rcpt: number; dental?: [doctor: string, helper: string | null][]; icodes?: (string | [icode: string, price: number])[] };
+export type FakeVisit = { vn: string; hn: string; vstdate: string; pttype: string; an?: string; vsttime?: string; doctor?: string; mainDep?: string; diags: string[]; inc: number[]; paid: number; rcpt: number; dental?: [doctor: string, helper: string | null][]; icodes?: (string | [icode: string, price: number])[] };
 
 export async function seedFakeHosxp(database: Database, data: { patients: [hn: string, pname: string, fname: string, lname: string][]; icd: [code: string, name: string][]; pttypes: [code: string, name: string, hipdata?: string][]; paccountopd: [pttype: string, paccount: string, year: number, lastModify?: string][]; paccounts: [paccount: string, year: number, name: string][]; visits: FakeVisit[]; doctors?: [code: string, name: string][] }): Promise<void> {
   for (const sql of FAKE_HOSXP_TABLES) await database.execute(sql);
@@ -45,13 +46,18 @@ export async function seedFakeHosxp(database: Database, data: { patients: [hn: s
   for (const [code, name] of data.doctors ?? []) await database.execute('INSERT INTO doctor VALUES (?, ?)', [code, tis(name)]);
   for (const [paccount, year, name] of data.paccounts) await database.execute('INSERT INTO paccount VALUES (?, ?, ?)', [paccount, year, tis(name)]);
   for (const visit of data.visits) {
-    await database.execute('INSERT INTO ovst (vn, hn, vstdate, pttype, an) VALUES (?, ?, ?, ?, ?)', [visit.vn, visit.hn, visit.vstdate, visit.pttype, visit.an ?? null]);
+    await database.execute('INSERT INTO ovst (vn, hn, vstdate, vsttime, doctor, main_dep, pttype, an) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [visit.vn, visit.hn, visit.vstdate, visit.vsttime ?? null, visit.doctor ?? null, visit.mainDep ?? null, visit.pttype, visit.an ?? null]);
     for (const [index, icd10] of visit.diags.entries()) await database.execute('INSERT INTO ovstdiag (vn, icd10, diagtype) VALUES (?, ?, ?)', [visit.vn, icd10, index === 0 ? '1' : '2']);
     for (const [doctor, helper] of visit.dental ?? []) await database.execute('INSERT INTO dtmain (vn, hn, vstdate, doctor, doctor_helper) VALUES (?, ?, ?, ?, ?)', [visit.vn, visit.hn, visit.vstdate, doctor, helper]);
     for (const item of visit.icodes ?? []) { const [icode, price] = typeof item === 'string' ? [item, 0] : item; await database.execute('INSERT INTO opitemrece (vn, icode, sum_price) VALUES (?, ?, ?)', [visit.vn, icode, price]); }
     const inc = Array.from({ length: 16 }, (_, i) => visit.inc[i] ?? 0);
     await database.execute(`INSERT INTO vn_stat VALUES (?, ${inc.map(() => '?').join(', ')}, ?, ?)`, [visit.vn, ...inc, visit.paid, visit.rcpt]);
   }
+}
+
+/** Adds นัดหมาย (`oapp`): [hn, nextdate, depcode]. */
+export async function seedFakeAppointments(database: Database, rows: [hn: string, nextdate: string, depcode: string][]): Promise<void> {
+  for (const row of rows) await database.execute('INSERT INTO oapp (hn, nextdate, depcode) VALUES (?, ?, ?)', row);
 }
 
 /** One แพทย์แผนไทย service row; type, doctor and treatment are ids into the name tables. */
