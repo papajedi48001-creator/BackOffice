@@ -72,6 +72,23 @@ describe('summarizeIpd', () => {
     expect(s.admissions.find((row) => row.an === 'A3')?.errors).toEqual(['C438']);
   });
 
+  it('counts an admission sent again in a later REP once, by its newest REP', () => {
+    const again = summarizeIpd([rep({ an: 'R1', repNo: '690900099', error: 'C438', net: 0 }), rep({ an: 'R1', repNo: '690900337', net: 700 }), rep({ an: 'R2', repNo: '99', net: 10 })], [], [], new Map());
+    expect(again.rep).toMatchObject({ cases: 2, passed: 2, net: 710 });
+    expect(again.admissions.find((row) => row.an === 'R1')).toMatchObject({ status: 'waiting', repNet: 700, repNos: ['690900337'] });
+  });
+
+  it('keeps REP rows without an AN apart', () => {
+    const blank = summarizeIpd([rep({ an: '', tranId: '1' }), rep({ an: '', tranId: '2' })], [], [], new Map());
+    expect(blank.rep.cases).toBe(2);
+    expect(blank.admissions).toHaveLength(2);
+  });
+
+  it('gives the people and the money once per admission: paid from the Statement, else the REP', () => {
+    expect(s.people).toBe(5);
+    expect(s.compensation).toBe(500 + 900 + 4000 + 0 + 90);
+  });
+
   it('is empty without rows', () => {
     const empty = summarizeIpd([], [], [], new Map());
     expect(empty.admissions).toEqual([]);

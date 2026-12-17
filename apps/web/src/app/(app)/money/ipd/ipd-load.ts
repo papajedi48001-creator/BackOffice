@@ -1,10 +1,10 @@
 import type { AccessSubject } from '@backoffice/contracts';
-import { ttmPeriodText, ttmPresets, ttmRange, type IpdLoad, type TtmPreset } from '@backoffice/core';
+import { ttmPresets, ttmRange, type IpdLoad, type TtmPreset } from '@backoffice/core';
 import type { Database } from '@backoffice/db';
 import { bangkokToday } from '../../../../lib/bangkok-time';
 import { ipdService } from '../../../../lib/hosxp';
 
-export type IpdPageData = { start: string; end: string; presets: TtmPreset[]; periodText: string; loaded: Extract<IpdLoad, { ok: true }> | null };
+export type IpdPageData = { start: string; end: string; presets: TtmPreset[]; loaded: Extract<IpdLoad, { ok: true }> | null };
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? '';
 
 /**
@@ -18,5 +18,5 @@ export async function loadIpdPage(database: Database, subject: AccessSubject, pa
   const asked = one(params.start) || one(params.end);
   const { start, end } = asked ? ttmRange({ start: one(params.start), end: one(params.end) }, today) : lastYear;
   const loaded = await ipdService(database).load(subject, start, end);
-  return { start, end, presets, periodText: ttmPeriodText(start, end), loaded: loaded.ok ? loaded : null };
+  return { start, end, presets, loaded: loaded.ok ? loaded : null };
 }

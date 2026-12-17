@@ -147,7 +147,7 @@ describe('ipdUploadSchema', () => {
     const wide = Array.from({ length: 120 }, (_, at) => (at === 0 ? 'REP No.' : null));
     expect(ipdUploadSchema.safeParse({ fileName: 'eclaim_11093_IP.xls', sheets: { Detail: [wide] } }).success).toBe(true);
     const sheet = [['x']];
-    expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: Object.fromEntries(Array.from({ length: 9 }, (_, at) => [`s${at}`, sheet])) }).success).toBe(false);
+    expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: Object.fromEntries(Array.from({ length: 17 }, (_, at) => [`s${at}`, sheet])) }).success).toBe(false);
     expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: { a: [Array(201).fill(1)] } }).success).toBe(false);
     expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: {} }).success).toBe(false);
     expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: { a: sheet }, kind: 'rep' }).success).toBe(false);

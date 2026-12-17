@@ -14,7 +14,7 @@ const summary = summarizeIpd(
   [{ docNo: '11093_IPUCS256810_01', cases: 2, adjrw2: 1, paid: 1350, salaryDeduct: 350 }],
   new Map([['A2', { hn: '000000002', name: 'นาง สมมุติ สอง' }]])
 );
-const base: IpdDashboardProps = { start: '2025-10-01', end: '2026-09-30', presets: ttmPresets('2026-12-17'), periodText: '1 ตุลาคม 2568 – 30 กันยายน 2569', canManage: false, summary, updatedAt: null, names: 'ok' };
+const base: IpdDashboardProps = { start: '2025-10-01', end: '2026-09-30', presets: ttmPresets('2026-12-17'), canManage: false, summary, updatedAt: null, names: 'ok' };
 
 describe('IpdDashboard', () => {
   it('opens on ภาพรวม with the Statement and e-Claim totals', () => {
@@ -31,6 +31,10 @@ describe('IpdDashboard', () => {
     expect(repCard).toHaveTextContent('4,500.00');
     expect(repCard).toHaveTextContent('ผ่าน 67%');
     expect(screen.queryByRole('button', { name: 'นำเข้า REP / Statement' })).toBeNull();
+    const totals = screen.getByRole('region', { name: 'สรุปภาพรวม' });
+    expect(totals).toHaveTextContent('4 ราย');
+    expect(totals).toHaveTextContent('5,350.00 บาท');
+    expect(screen.getByText('1 ต.ค. 2568 – 30 ก.ย. 2569')).toBeInTheDocument();
   });
 
   it('says when หักเงินเดือน is taken by share because the range holds part of a Statement', () => {

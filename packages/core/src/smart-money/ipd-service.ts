@@ -111,11 +111,11 @@ export class IpdService {
     const ans = [...new Set([...reps.map((line) => line.an), ...stms.map((line) => line.an)])].filter(Boolean);
     const people = new Map<string, { hn: string; name: string }>();
     let names: 'ok' | 'not-configured' | 'failed' = 'ok';
-    const connection = ans.length ? await this.resolveConnection() : null;
-    if (ans.length && !connection) names = 'not-configured';
-    if (connection) {
+    if (ans.length) {
       try {
-        for (const row of await this.nameReader(connection, ans)) people.set(row.an, { hn: row.hn, name: row.name });
+        const connection = await this.resolveConnection();
+        if (!connection) names = 'not-configured';
+        else for (const row of await this.nameReader(connection, ans)) people.set(row.an, { hn: row.hn, name: row.name });
       } catch (error) {
         // The driver's message can name the host and user, so only its code is logged.
         const code = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code?: unknown }).code) : 'UNKNOWN';

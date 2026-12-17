@@ -18,6 +18,9 @@ export type IpdSummary = {
     docs: { docNo: string; period: string; salaryDeduct: number; applied: number; partial: boolean }[];
   };
   admissions: IpdAdmission[];
+  /** Each admission once (REP and Statement together), and its money once: ได้รับจาก Statement, else ชดเชยสุทธิ of its newest REP. */
+  people: number;
+  compensation: number;
 };
 
 /** อัตราจ่ายตั้งแต่นี้ขึ้นไปเป็นผู้ป่วยต่างจังหวัดหรือสิทธิว่าง (9,600 / 10,000); ในจังหวัดคือ 8,350 / 5,100 / 3,069.02. */
@@ -36,7 +39,12 @@ const totals = <T extends { claim: number; adjrw2: number; rate: number }>(rows:
  * The page for one range: REP and Statement rows (already filtered by วันจำหน่าย), the Statements they come from and the HOSxP
  * names by AN. An AN in a Statement is ได้รับแล้ว; otherwise a REP Error Code makes it ติด Error, else รอ Statement.
  */
-export function summarizeIpd(reps: readonly IpdRepLine[], stms: readonly IpdStmLine[], docs: readonly IpdStmDoc[], people: ReadonlyMap<string, { hn: string; name: string }>): IpdSummary {
+export function summarizeIpd(allReps: readonly IpdRepLine[], stms: readonly IpdStmLine[], docs: readonly IpdStmDoc[], people: ReadonlyMap<string, { hn: string; name: string }>): IpdSummary {
+  // An admission sent again after an error gets a new REP number; only its newest REP counts. Rows without an AN stay apart.
+  const newer = (a: string, b: string) => a.length - b.length || a.localeCompare(b);
+  const repByKey = new Map<string, IpdRepLine>();
+  for (const line of allReps) { const key = line.an || `${line.repNo}|${line.tranId}`; const known = repByKey.get(key); if (!known || newer(line.repNo, known.repNo) >= 0) repByKey.set(key, line); }
+  const reps = [...repByKey.values()];
   const groups = { inside: [] as IpdRepLine[], outside: [] as IpdRepLine[], homeward: [] as IpdRepLine[] };
   for (const line of reps) groups[ipdGroup(line.remark, line.rate)].push(line);
   const groupTotals = (rows: IpdRepLine[]) => ({ ...totals(rows), net: r2(sum(rows, (row) => row.net)) });
@@ -57,13 +65,13 @@ export function summarizeIpd(reps: readonly IpdRepLine[], stms: readonly IpdStmL
   const stmTotal = r2(sum(stms, (line) => line.total));
   const salaryDeduct = r2(sum(shownDocs, (doc) => doc.applied));
 
-  const repByAn = new Map<string, IpdRepLine>();
-  for (const line of reps) { const known = repByAn.get(line.an); if (!known || line.repNo >= known.repNo) repByAn.set(line.an, line); }
+  const repByAn = repByKey;
   const stmByAn = new Map<string, IpdStmLine[]>();
   for (const line of stms) stmByAn.set(line.an, [...(stmByAn.get(line.an) ?? []), line]);
-  const admissions = [...new Set([...repByAn.keys(), ...stmByAn.keys()])].map((an): IpdAdmission => {
-    const r = repByAn.get(an);
-    const s = stmByAn.get(an) ?? [];
+  const admissions = [...new Set([...repByAn.keys(), ...stmByAn.keys()])].map((key): IpdAdmission => {
+    const r = repByAn.get(key);
+    const an = r?.an ?? key;
+    const s = stmByAn.get(key) ?? [];
     const first = s[0];
     const person = people.get(an);
     return {
@@ -84,6 +92,8 @@ export function summarizeIpd(reps: readonly IpdRepLine[], stms: readonly IpdStmL
       byRep: [...repBlocks.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([repNo, rows]) => ({ repNo, period: [...new Set(rows.map((row) => ipdPeriod(row.docNo)))].join(', '), cases: rows.length, claim: r2(sum(rows, (row) => row.claim)), total: r2(sum(rows, (row) => row.total)) })),
       docs: shownDocs
     },
-    admissions
+    admissions,
+    people: admissions.length,
+    compensation: r2(sum(admissions, (row) => row.stmTotal ?? row.repNet ?? 0))
   };
 }
