@@ -63,3 +63,28 @@ export const moneyOfcStms = mysqlTable('money_ofc_stm', {
   claim: decimal('claim', { precision: 15, scale: 2 }).notNull(), inst: decimal('inst', { precision: 15, scale: 2 }).notNull(), total: decimal('total', { precision: 15, scale: 2 }).notNull(),
   uploadedAt: datetime('uploaded_at', { mode: 'date' }).notNull(), uploadedBy: uuid('uploaded_by').notNull()
 }, (t) => [primaryKey({ columns: [t.docNo, t.repNo, t.vn] }), index('money_ofc_stm_vn').on(t.vn)]);
+
+/** Monitor IPD (migration 0048): one admission of an IP e-Claim REP (Detail). Matched to the Statement by AN; no name, HN or PID. */
+export const moneyIpdReps = mysqlTable('money_ipd_rep', {
+  repNo: varchar('rep_no', { length: 30 }).notNull(), tranId: varchar('tran_id', { length: 30 }).notNull(), an: varchar('an', { length: 20 }).notNull(),
+  admitDate: date('admit_date', { mode: 'string' }), dischargeDate: date('discharge_date', { mode: 'string' }), drg: varchar('drg', { length: 10 }).notNull(),
+  adjrw2: decimal('adjrw2', { precision: 10, scale: 4 }).notNull(), rate: decimal('rate', { precision: 12, scale: 2 }).notNull(), claim: decimal('claim', { precision: 15, scale: 2 }).notNull(),
+  net: decimal('net', { precision: 15, scale: 2 }).notNull(), errorCode: varchar('error_code', { length: 100 }).notNull(), fund: varchar('fund', { length: 30 }).notNull(),
+  inscl: varchar('inscl', { length: 10 }).notNull(), remark: varchar('remark', { length: 100 }).notNull(), uploadedAt: datetime('uploaded_at', { mode: 'date' }).notNull(), uploadedBy: uuid('uploaded_by').notNull()
+}, (t) => [primaryKey({ columns: [t.repNo, t.tranId] }), index('money_ipd_rep_an').on(t.an), index('money_ipd_rep_discharge').on(t.dischargeDate)]);
+
+/** One admission of an IPUCS Statement; `kind` is normal (ข้อมูลปกติ) or appeal (ข้อมูลอุทธรณ์). */
+export const moneyIpdStms = mysqlTable('money_ipd_stm', {
+  docNo: varchar('doc_no', { length: 40 }).notNull(), kind: varchar('kind', { length: 10 }).notNull(), repNo: varchar('rep_no', { length: 30 }).notNull(), an: varchar('an', { length: 20 }).notNull(),
+  tranId: varchar('tran_id', { length: 30 }).notNull(), admitDate: date('admit_date', { mode: 'string' }), dischargeDate: date('discharge_date', { mode: 'string' }), inscl: varchar('inscl', { length: 10 }).notNull(),
+  claim: decimal('claim', { precision: 15, scale: 2 }).notNull(), adjrw2: decimal('adjrw2', { precision: 10, scale: 4 }).notNull(), rate: decimal('rate', { precision: 12, scale: 2 }).notNull(),
+  salary: decimal('salary', { precision: 15, scale: 2 }).notNull(), paid: decimal('paid', { precision: 15, scale: 2 }).notNull(), total: decimal('total', { precision: 15, scale: 2 }).notNull(),
+  uploadedAt: datetime('uploaded_at', { mode: 'date' }).notNull(), uploadedBy: uuid('uploaded_by').notNull()
+}, (t) => [primaryKey({ columns: [t.docNo, t.kind, t.repNo, t.an] }), index('money_ipd_stm_an').on(t.an), index('money_ipd_stm_discharge').on(t.dischargeDate)]);
+
+/** The Statement's own totals (รายงานพึงรับ); หักเงินเดือน สป. exists only per document. */
+export const moneyIpdStmDocs = mysqlTable('money_ipd_stm_doc', {
+  docNo: varchar('doc_no', { length: 40 }).primaryKey(), cases: int('cases').notNull(), adjrw2: decimal('adjrw2', { precision: 12, scale: 4 }).notNull(),
+  paid: decimal('paid', { precision: 15, scale: 2 }).notNull(), salaryDeduct: decimal('salary_deduct', { precision: 15, scale: 2 }).notNull(),
+  uploadedAt: datetime('uploaded_at', { mode: 'date' }).notNull(), uploadedBy: uuid('uploaded_by').notNull()
+});

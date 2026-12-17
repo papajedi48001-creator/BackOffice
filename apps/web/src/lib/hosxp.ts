@@ -1,4 +1,4 @@
-import { connectionSecretBoxFrom, DentalService, HerbService, OfcService, readHerb, readOfc, readTtm, TtmService, PttypeMappingService, HolidaySyncService, HosxpSettingsService, readDentalClaims, readHosxpHolidays } from '@backoffice/core';
+import { connectionSecretBoxFrom, DentalService, HerbService, IpdService, OfcService, readHerb, readIpdNames, readOfc, readTtm, TtmService, PttypeMappingService, HolidaySyncService, HosxpSettingsService, readDentalClaims, readHosxpHolidays } from '@backoffice/core';
 import type { Database } from '@backoffice/db';
 import { readRuntimeValue } from './runtime-env';
 
@@ -16,3 +16,4 @@ export const ttmService = (database: Database) => { const settings = hosxpSettin
 export const herbService = (database: Database) => { const settings = hosxpSettings(database); return new HerbService(() => settings.resolve(), readHerb); };
 /** Monitor Instrument OFC: visits read live from HOSxP (READ ONLY) matched to the stored OFC REP and Statement. */
 export const ofcService = (database: Database) => { const settings = hosxpSettings(database); return new OfcService(database, () => settings.resolve(), readOfc); };
+export const ipdService = (database: Database) => { const settings = hosxpSettings(database); return new IpdService(database, () => settings.resolve(), readIpdNames); };

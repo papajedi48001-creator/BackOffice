@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { permissionModules } from './access.ts';
 import { grantableRoleSchema, testerModuleCodes } from './admin.ts';
-import { dentalGroupSchema, dentalPeriodSchema, MONEY_MODULE, moneyMemberInputSchema, moneyPageSchema, nhsoUploadSchema, fdhUploadSchema, fdhKindSchema, fdhRemoveSchema, dpUploadSchema, dpRemoveSchema, imcUploadSchema, ofcUploadSchema } from './smart-money.ts';
+import { dentalGroupSchema, dentalPeriodSchema, MONEY_MODULE, moneyMemberInputSchema, moneyPageSchema, nhsoUploadSchema, fdhUploadSchema, fdhKindSchema, fdhRemoveSchema, dpUploadSchema, dpRemoveSchema, imcUploadSchema, ofcUploadSchema, ipdUploadSchema } from './smart-money.ts';
 
 const uuid = '0b6f3c1e-5d1a-4c8e-9a51-2f7c1d9e8b10';
 
@@ -32,7 +32,7 @@ describe('moneyMemberInputSchema', () => {
 
 describe('dental filter enums', () => {
   it('lists the pages, groups and periods', () => {
-    expect(moneyPageSchema.options).toEqual(['dental', 'nhso', 'fdh', 'disability', 'ttm', 'herb', 'ofc']);
+    expect(moneyPageSchema.options).toEqual(['dental', 'nhso', 'fdh', 'disability', 'ttm', 'herb', 'ofc', 'ipd']);
     expect(dentalGroupSchema.options).toEqual(['pttype', 'paccount']);
     expect(dentalPeriodSchema.options).toEqual(['day', 'month']);
   });
@@ -139,5 +139,17 @@ describe('ofcUploadSchema', () => {
     expect(ofcUploadSchema.safeParse({ fileName: 'a.xls', sheets: { a: Array(20001).fill(['x']) } }).success).toBe(false);
     expect(ofcUploadSchema.safeParse({ fileName: ' ', sheets: { a: sheet } }).success).toBe(false);
     expect(ofcUploadSchema.safeParse({ fileName: 'a.xls', sheets: { a: sheet }, kind: 'rep' }).success).toBe(false);
+  });
+});
+
+describe('ipdUploadSchema', () => {
+  it('takes a REP Detail row of 120 cells and refuses too many sheets, cells or unknown keys', () => {
+    const wide = Array.from({ length: 120 }, (_, at) => (at === 0 ? 'REP No.' : null));
+    expect(ipdUploadSchema.safeParse({ fileName: 'eclaim_11093_IP.xls', sheets: { Detail: [wide] } }).success).toBe(true);
+    const sheet = [['x']];
+    expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: Object.fromEntries(Array.from({ length: 17 }, (_, at) => [`s${at}`, sheet])) }).success).toBe(false);
+    expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: { a: [Array(201).fill(1)] } }).success).toBe(false);
+    expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: {} }).success).toBe(false);
+    expect(ipdUploadSchema.safeParse({ fileName: 'a.xls', sheets: { a: sheet }, kind: 'rep' }).success).toBe(false);
   });
 });

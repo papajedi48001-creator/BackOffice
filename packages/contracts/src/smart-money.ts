@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const MONEY_MODULE = 'smart-money';
 
 /** หน้า Smart Money a เจ้าหน้าที่ may be given. Rounds 2–6 add `nhso`, `fdh`, `disability`, `ttm`, `herb`. */
-export const moneyPageSchema = z.enum(['dental', 'nhso', 'fdh', 'disability', 'ttm', 'herb', 'ofc']);
+export const moneyPageSchema = z.enum(['dental', 'nhso', 'fdh', 'disability', 'ttm', 'herb', 'ofc', 'ipd']);
 export type MoneyPage = z.infer<typeof moneyPageSchema>;
 
 /** One เจ้าหน้าที่ Smart Money and the pages they may open (at least one). */
@@ -67,6 +67,13 @@ export const ofcUploadSchema = z.object({
   sheets: z.record(z.string().max(100), z.array(z.array(nhsoCellSchema).max(80)).max(20000)).refine((sheets) => Object.keys(sheets).length >= 1 && Object.keys(sheets).length <= 4, { message: 'sheets' })
 }).strict();
 export type OfcUpload = z.infer<typeof ofcUploadSchema>;
+
+/** Monitor IPD: one IP e-Claim REP (Detail, rows of about 120 cells) or IPUCS Statement (รายงานพึงรับ and its รายละเอียด sheets) as the browser read it; the server finds which. */
+export const ipdUploadSchema = z.object({
+  fileName: z.string().trim().min(1).max(255),
+  sheets: z.record(z.string().max(100), z.array(z.array(nhsoCellSchema).max(200)).max(30000)).refine((sheets) => Object.keys(sheets).length >= 1 && Object.keys(sheets).length <= 16, { message: 'sheets' })
+}).strict();
+export type IpdUpload = z.infer<typeof ipdUploadSchema>;
 
 // monitor แพทย์แผนไทย labels (here so client components can show them; the rules live in core `ttm-rules`).
 /** กลุ่มสิทธิ in the order of the กลุ่มงาน daily report. */
