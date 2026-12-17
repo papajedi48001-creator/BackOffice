@@ -14,7 +14,8 @@ export type IpdSummary = {
     cases: number; claim: number; adjrw2: number; total: number; salaryDeduct: number; net: number;
     byRate: Record<'inside' | 'outside', IpdTotals & { total: number }>;
     byRep: { repNo: string; period: string; cases: number; claim: number; total: number }[];
-    docs: { docNo: string; period: string; salaryDeduct: number }[];
+    /** `applied` is the deduction counted in the range: all of it, or (`partial`) its share by ยอดชดเชย when the range holds only part of the Statement. */
+    docs: { docNo: string; period: string; salaryDeduct: number; applied: number; partial: boolean }[];
   };
   admissions: IpdAdmission[];
 };
@@ -45,10 +46,16 @@ export function summarizeIpd(reps: readonly IpdRepLine[], stms: readonly IpdStmL
   const rateTotals = (rows: IpdStmLine[]) => ({ ...totals(rows), total: r2(sum(rows, (row) => row.total)) });
   const repBlocks = new Map<string, IpdStmLine[]>();
   for (const line of stms) repBlocks.set(line.repNo, [...(repBlocks.get(line.repNo) ?? []), line]);
-  const usedDocs = new Set(stms.map((line) => line.docNo));
-  const shownDocs = docs.filter((doc) => usedDocs.has(doc.docNo)).sort((a, b) => a.docNo.localeCompare(b.docNo));
+  const docLines = new Map<string, IpdStmLine[]>();
+  for (const line of stms) docLines.set(line.docNo, [...(docLines.get(line.docNo) ?? []), line]);
+  const shownDocs = docs.filter((doc) => docLines.has(doc.docNo)).sort((a, b) => a.docNo.localeCompare(b.docNo)).map((doc) => {
+    const lines = docLines.get(doc.docNo)!;
+    const partial = lines.length < doc.cases;
+    const share = partial && doc.paid > 0 ? Math.min(1, sum(lines, (line) => line.total) / doc.paid) : 1;
+    return { docNo: doc.docNo, period: ipdPeriod(doc.docNo), salaryDeduct: doc.salaryDeduct, applied: r2(doc.salaryDeduct * share), partial };
+  });
   const stmTotal = r2(sum(stms, (line) => line.total));
-  const salaryDeduct = r2(sum(shownDocs, (doc) => doc.salaryDeduct));
+  const salaryDeduct = r2(sum(shownDocs, (doc) => doc.applied));
 
   const repByAn = new Map<string, IpdRepLine>();
   for (const line of reps) { const known = repByAn.get(line.an); if (!known || line.repNo >= known.repNo) repByAn.set(line.an, line); }
@@ -75,7 +82,7 @@ export function summarizeIpd(reps: readonly IpdRepLine[], stms: readonly IpdStmL
       cases: stms.length, claim: r2(sum(stms, (line) => line.claim)), adjrw2: r4(sum(stms, (line) => line.adjrw2)), total: stmTotal, salaryDeduct, net: r2(stmTotal - salaryDeduct),
       byRate: { inside: rateTotals(byRate.inside), outside: rateTotals(byRate.outside) },
       byRep: [...repBlocks.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([repNo, rows]) => ({ repNo, period: [...new Set(rows.map((row) => ipdPeriod(row.docNo)))].join(', '), cases: rows.length, claim: r2(sum(rows, (row) => row.claim)), total: r2(sum(rows, (row) => row.total)) })),
-      docs: shownDocs.map((doc) => ({ docNo: doc.docNo, period: ipdPeriod(doc.docNo), salaryDeduct: doc.salaryDeduct }))
+      docs: shownDocs
     },
     admissions
   };

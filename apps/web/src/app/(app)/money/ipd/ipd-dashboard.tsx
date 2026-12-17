@@ -75,7 +75,7 @@ function Overview({ s }: { s: IpdSummary }) {
           <div><dt>ยอดชดเชยทั้งสิ้น (ก่อนหักเงินเดือน)</dt><dd>{`${money(s.stm.total)} บาท`}</dd></div>
           <div className="is-strong"><dt>{`ยอดที่รับสุทธิ (หลังหักเงินเดือน สป. ${money(s.stm.salaryDeduct)} บาท)`}</dt><dd>{`${money(s.stm.net)} บาท`}</dd></div>
         </dl>
-        <p className="money-note">หักเงินเดือนมีเป็นยอดต่อเอกสาร Statement: {s.stm.docs.map((doc) => `${doc.period} ${money(doc.salaryDeduct)} บาท`).join(' · ') || '-'}</p>
+        <p className="money-note">{`หักเงินเดือนมีเป็นยอดต่อเอกสาร Statement: ${s.stm.docs.map((doc) => (doc.partial ? `${doc.period} ${money(doc.salaryDeduct)} บาท (ในช่วงนี้คิดตามสัดส่วน ${money(doc.applied)} บาท เพราะมีบางรายจำหน่ายนอกช่วง)` : `${doc.period} ${money(doc.salaryDeduct)} บาท`)).join(' · ') || '-'}`}</p>
       </section>
       <section className="imc-block" aria-label="รายงาน e-Claim">
         <h4>{`รายงาน e-Claim · ผ่าน ${passed}%`}</h4>

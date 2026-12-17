@@ -50,7 +50,13 @@ describe('summarizeIpd', () => {
       { repNo: '681000009', period: 'IPUCS256810_01', cases: 2, claim: 1000, total: 500 },
       { repNo: '681000011', period: 'IPUCS256810_01', cases: 1, claim: 2000, total: 900 }
     ]);
-    expect(s.stm.docs).toEqual([{ docNo: '11093_IPUCS256810_01', period: 'IPUCS256810_01', salaryDeduct: 300 }]);
+    expect(s.stm.docs).toEqual([{ docNo: '11093_IPUCS256810_01', period: 'IPUCS256810_01', salaryDeduct: 300, applied: 300, partial: false }]);
+  });
+
+  it('takes a share of หักเงินเดือน, by ยอดชดเชย, when the range holds only part of a Statement', () => {
+    const half = summarizeIpd([], [stm({ an: 'C1', total: 300 })], [{ docNo: '11093_IPUCS256810_01', cases: 2, adjrw2: 1, paid: 1200, salaryDeduct: 400 }], new Map());
+    expect(half.stm).toMatchObject({ total: 300, salaryDeduct: 100, net: 200 });
+    expect(half.stm.docs).toEqual([{ docNo: '11093_IPUCS256810_01', period: 'IPUCS256810_01', salaryDeduct: 400, applied: 100, partial: true }]);
   });
 
   it('gives one row per AN, newest discharge first, with its status', () => {

@@ -33,6 +33,12 @@ describe('IpdDashboard', () => {
     expect(screen.queryByRole('button', { name: 'นำเข้า REP / Statement' })).toBeNull();
   });
 
+  it('says when หักเงินเดือน is taken by share because the range holds part of a Statement', () => {
+    const part = summarizeIpd([], [stm({ an: 'C1', total: 300 })], [{ docNo: '11093_IPUCS256810_01', cases: 2, adjrw2: 1, paid: 1200, salaryDeduct: 400 }], new Map());
+    render(<IpdDashboard {...base} summary={part} />);
+    expect(screen.getByRole('region', { name: 'รายงาน STM' })).toHaveTextContent('IPUCS256810_01 400.00 บาท (ในช่วงนี้คิดตามสัดส่วน 100.00 บาท เพราะมีบางรายจำหน่ายนอกช่วง)');
+  });
+
   it('keeps the range links on /money/ipd and shows นำเข้า to managers', () => {
     render(<IpdDashboard {...base} canManage />);
     expect(screen.getByRole('link', { name: 'ปีงบที่แล้ว' }).getAttribute('href')).toBe('/money/ipd?start=2025-10-01&end=2026-09-30');
