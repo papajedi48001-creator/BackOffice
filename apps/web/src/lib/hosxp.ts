@@ -1,4 +1,4 @@
-import { connectionSecretBoxFrom, DentalService, HerbService, OfcService, PhysioService, readHerb, readOfc, readPhysio, readTtm, TtmService, PttypeMappingService, HolidaySyncService, HosxpSettingsService, readDentalClaims, readHosxpHolidays } from '@backoffice/core';
+import { connectionSecretBoxFrom, DentalService, HerbService, IpdService, OfcService, PhysioService, readHerb, readIpdNames, readOfc, readPhysio, readTtm, TtmService, PttypeMappingService, HolidaySyncService, HosxpSettingsService, readDentalClaims, readHosxpHolidays } from '@backoffice/core';
 import type { Database } from '@backoffice/db';
 import { readRuntimeValue } from './runtime-env';
 
@@ -18,3 +18,4 @@ export const herbService = (database: Database) => { const settings = hosxpSetti
 export const ofcService = (database: Database) => { const settings = hosxpSettings(database); return new OfcService(database, () => settings.resolve(), readOfc); };
 /** monitor กายภาพบำบัด: แผนก 015 read live from HOSxP over the same connection, in a READ ONLY transaction. */
 export const physioService = (database: Database) => { const settings = hosxpSettings(database); return new PhysioService(() => settings.resolve(), readPhysio); };
+export const ipdService = (database: Database) => { const settings = hosxpSettings(database); return new IpdService(database, () => settings.resolve(), readIpdNames); };

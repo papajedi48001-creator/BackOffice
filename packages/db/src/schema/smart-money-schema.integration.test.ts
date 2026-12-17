@@ -55,4 +55,13 @@ describeWithDatabase('smart money schema (migration 0038)', () => {
     const plain = await db.query<{ name: string }>("SELECT column_name AS name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name IN ('money_ofc_rep', 'money_ofc_stm') AND column_name IN ('cid', 'pid', 'name', 'hn')");
     expect(plain).toEqual([]);
   });
+
+  it('keeps one Monitor IPD REP row per REP and TRAN_ID, one Statement row per document, kind, REP and AN, and one total per document, with no name, HN or PID (migration 0048)', async () => {
+    const key = async (table: string) => (await db.query<{ name: string }>(`SELECT column_name AS name FROM information_schema.key_column_usage WHERE table_schema = DATABASE() AND table_name = '${table}' AND constraint_name = 'PRIMARY' ORDER BY ordinal_position`)).map((row) => row.name);
+    expect(await key('money_ipd_rep')).toEqual(['rep_no', 'tran_id']);
+    expect(await key('money_ipd_stm')).toEqual(['doc_no', 'kind', 'rep_no', 'an']);
+    expect(await key('money_ipd_stm_doc')).toEqual(['doc_no']);
+    const plain = await db.query<{ name: string }>("SELECT column_name AS name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name IN ('money_ipd_rep', 'money_ipd_stm', 'money_ipd_stm_doc') AND column_name IN ('cid', 'pid', 'name', 'hn')");
+    expect(plain).toEqual([]);
+  });
 });

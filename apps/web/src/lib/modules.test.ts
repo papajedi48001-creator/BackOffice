@@ -423,11 +423,12 @@ describe('Smart Money module', () => {
     expect(await shown(fakeDb(['herb']), subject())).toEqual(['/money/herb']);
     expect(await shown(fakeDb(['physio']), subject())).toEqual(['/money/physio']);
     expect(await shown(fakeDb(['ofc']), subject())).toEqual(['/money/disability']);
+    expect(await shown(fakeDb(['ipd']), subject())).toEqual(['/money/ipd']);
   });
 
   it('shows a money-manager every section without membership', async () => {
     const manager = subject({ roles: [{ name: 'money-manager', organizationId: null }] });
-    expect(await shown(fakeDb(null), manager)).toEqual(['/money/dental', '/money/nhso', '/money/nhso/files', '/money/fdh', '/money/fdh/files', '/money/disability', '/money/disability/files', '/money/ttm', '/money/physio', '/money/herb', '/money/settings']);
+    expect(await shown(fakeDb(null), manager)).toEqual(['/money/dental', '/money/nhso', '/money/nhso/files', '/money/fdh', '/money/fdh/files', '/money/disability', '/money/disability/files', '/money/ttm', '/money/physio', '/money/herb', '/money/ipd', '/money/settings']);
     expect(await availableModules([money()], fakeDb(null), manager)).toHaveLength(1);
   });
 });
