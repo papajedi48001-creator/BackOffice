@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const MONEY_MODULE = 'smart-money';
 
 /** หน้า Smart Money a เจ้าหน้าที่ may be given. Rounds 2–6 add `nhso`, `fdh`, `disability`, `ttm`, `herb`. */
-export const moneyPageSchema = z.enum(['dental', 'nhso', 'fdh', 'disability', 'ttm', 'herb', 'ofc']);
+export const moneyPageSchema = z.enum(['dental', 'nhso', 'fdh', 'disability', 'ttm', 'herb', 'ofc', 'physio']);
 export type MoneyPage = z.infer<typeof moneyPageSchema>;
 
 /** One เจ้าหน้าที่ Smart Money and the pages they may open (at least one). */
