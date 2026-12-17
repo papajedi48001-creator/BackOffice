@@ -1,5 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
 import { summarizePhysio, type PhysioItem, type PhysioVisit } from '@backoffice/core';
 import { PhysioHero } from './physio-hero';
 
@@ -21,7 +23,7 @@ describe('PhysioHero', () => {
     expect(visits).toHaveTextContent('OPD 75% | IPD 25%');
     expect(visits).toHaveTextContent('เคสใหม่ 2 | เคสเก่า 1');
     expect(screen.getByRole('region', { name: 'อัตราผู้ป่วยขาดนัด' })).toHaveTextContent('5%');
-    expect(screen.getByRole('region', { name: 'อัตราผู้ป่วยขาดนัด' })).toHaveTextContent('ขาดนัด 1 จากนัด 20 ราย');
+    expect(screen.getByRole('region', { name: 'อัตราผู้ป่วยขาดนัด' })).toHaveTextContent('ขาดนัด 1 จาก 20 นัด (ถึงเมื่อวาน)');
   });
 
   it('marks the cards HOSxP cannot fill as รอข้อมูล', () => {
@@ -58,5 +60,17 @@ describe('PhysioHero', () => {
     expect(ofc!.closest('li')).toHaveClass('is-dim');
     fireEvent.click(uc!);
     expect(ofc!.closest('li')).not.toHaveClass('is-dim');
+  });
+
+  it('hydrates without a mismatch when motion is allowed (the server prints the final numbers too)', async () => {
+    const html = renderToString(<PhysioHero summary={summary} />);
+    const host = document.createElement('div'); host.innerHTML = html; document.body.append(host);
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const recoverable: unknown[] = [];
+    await act(async () => { hydrateRoot(host, <PhysioHero summary={summary} />, { onRecoverableError: (error) => recoverable.push(error) }); });
+    expect(recoverable).toEqual([]);
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore(); vi.unstubAllGlobals(); host.remove();
   });
 });

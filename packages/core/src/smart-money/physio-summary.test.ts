@@ -17,6 +17,9 @@ describe('physioItemKind', () => {
     expect(physioItemKind(item({ itemName: 'ประคบร้อน (Hot pack)' }))).toBe('modality');
     expect(physioItemKind(item({ itemName: 'กระตุ้นไฟฟ้า TENS' }))).toBe('modality');
     expect(physioItemKind(item({ itemName: 'Joint mobilization' }))).toBe('manual');
+    expect(physioItemKind(item({ itemName: 'Extension exercise' }))).toBe('manual');
+    expect(physioItemKind(item({ itemName: 'Intensive stretching' }))).toBe('manual');
+    expect(physioItemKind(item({ itemName: 'Shockwave therapy' }))).toBe('modality');
   });
 });
 

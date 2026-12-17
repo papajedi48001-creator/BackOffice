@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import type { PhysioSummary } from '@backoffice/core';
 import { ttmBaht, ttmNum } from '../../../../lib/money/ttm-views';
 
@@ -12,22 +12,27 @@ const WAITING = 'ยังไม่มีข้อมูลใน HOSxP';
 
 const reducedMotion = () => typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A number that counts up from 0 on mount; shown at once when motion is reduced (or no matchMedia, as in tests). */
+/**
+ * A number that counts up from 0 on mount. Server and first client render both print the final value (no hydration mismatch); the
+ * layout effect then drops it to 0 before paint and counts up, unless motion is reduced.
+ */
 function CountUp({ value, format = ttmNum }: { value: number; format?: (value: number) => string }) {
-  const [shown, setShown] = useState(() => (reducedMotion() ? value : 0));
-  useEffect(() => {
+  const [shown, setShown] = useState(value);
+  useLayoutEffect(() => {
     if (reducedMotion()) { setShown(value); return; }
+    setShown(0);
     let frame = 0;
     const started = performance.now();
     const step = (now: number) => {
       const progress = Math.min(1, (now - started) / 1200);
-      setShown(value * (1 - (1 - progress) ** 3));
+      setShown(progress < 1 ? value * (1 - (1 - progress) ** 3) : value);
       if (progress < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [value]);
-  return <>{format(shown === value ? value : Math.round(shown * 10) / 10)}</>;
+  const whole = Number.isInteger(value);
+  return <>{format(shown === value ? value : whole ? Math.round(shown) : Math.round(shown * 10) / 10)}</>;
 }
 
 /** True one frame after mount, so bars and needles move from 0 to their value. */
@@ -37,8 +42,8 @@ function useArrived(): boolean {
   return arrived;
 }
 
-function Card({ icon, title, sub, tone, waiting, label, children }: { icon: string; title: string; sub?: string; tone: Tone; waiting?: boolean; label?: string; children: React.ReactNode }) {
-  return <section className="physio-card" style={{ '--card-tone': toneVar(tone) } as React.CSSProperties} aria-label={label ?? title}>
+function Card({ icon, title, sub, tone, waiting, children }: { icon: string; title: string; sub?: string; tone: Tone; waiting?: boolean; children: React.ReactNode }) {
+  return <section className="physio-card" style={{ '--card-tone': toneVar(tone) } as React.CSSProperties} aria-label={title}>
     <h4><span className="physio-badge" aria-hidden="true">{icon}</span><span className="physio-title">{title}{sub && <> <small>({sub})</small></>}</span>{waiting && <span className="physio-tag">{WAITING}</span>}</h4>
     {children}
   </section>;
@@ -72,7 +77,7 @@ function Pie({ slices, hole, label, center, legendLabel }: { slices: readonly Sl
   });
   return <div className="physio-pie">
     <svg viewBox="-76 -76 152 152" role="img" aria-label={label}>
-      <g className="physio-sweep">{paths.map(({ slice, index, d }) => <path key={slice.key} d={d} style={{ fill: toneVar(SLICE_TONES[index % SLICE_TONES.length]!) }} className={picked && picked !== slice.key ? 'is-dim' : undefined} onClick={() => setPicked((current) => (current === slice.key ? null : slice.key))}><title>{slice.title}</title></path>)}</g>
+      <g className="physio-sweep" aria-hidden="true">{paths.map(({ slice, index, d }) => <path key={slice.key} d={d} style={{ fill: toneVar(SLICE_TONES[index % SLICE_TONES.length]!) }} className={picked && picked !== slice.key ? 'is-dim' : undefined} onClick={() => setPicked((current) => (current === slice.key ? null : slice.key))}><title>{slice.title}</title></path>)}</g>
       {!hole && paths.filter((p) => p.big).map((p) => <text key={p.slice.key} className="physio-pie-label" x={p.x} y={p.y} textAnchor="middle">{p.percent}%</text>)}
       {center && <text className="physio-pie-center" x="0" y="6" textAnchor="middle">{center}</text>}
     </svg>
@@ -119,8 +124,8 @@ export function PhysioHero({ summary: s }: { summary: PhysioSummary }) {
       <Card icon="🚫" title="อัตราผู้ป่วยขาดนัด" sub="No-Show Rate" tone={5}>
         <div className="physio-kpi">
           {s.noShow
-            ? <><strong><CountUp value={s.noShow.rate} />%</strong><p>เป้าหมาย: &lt; 5%<br />ขาดนัด {ttmNum(s.noShow.missed)} จากนัด {ttmNum(s.noShow.total)} ราย</p></>
-            : <><strong className="is-waiting">รอข้อมูล</strong><p>เป้าหมาย: &lt; 5%<br />ยังไม่พบนัดหมายของแผนกในช่วงนี้</p></>}
+            ? <><strong><CountUp value={s.noShow.rate} />%</strong><p>เป้าหมาย: &lt; 5%<br />ขาดนัด {ttmNum(s.noShow.missed)} จาก {ttmNum(s.noShow.total)} นัด (ถึงเมื่อวาน)</p></>
+            : <><strong className="is-waiting">รอข้อมูล</strong><p>เป้าหมาย: &lt; 5%<br />ยังไม่พบนัดหมายของแผนกที่ผ่านมาในช่วงนี้</p></>}
           <span className="physio-icon" aria-hidden="true">🗓️</span>
         </div>
       </Card>
@@ -133,6 +138,7 @@ export function PhysioHero({ summary: s }: { summary: PhysioSummary }) {
         {s.topDiagnoses.length === 0 ? <Waiting text="ยังไม่มีการวินิจฉัยหลักในช่วงนี้" /> : <Pie hole={0} label="กลุ่มโรค 5 อันดับแรก"
           slices={s.topDiagnoses.map((row) => ({ key: row.code, label: row.name, value: row.patients, title: `${row.code} ${row.name}: ${ttmNum(row.patients)} คน` }))}
           legendLabel={(slice, percent) => <>{s.topDiagnoses.findIndex((row) => row.code === slice.key) + 1}. <span>{slice.label || slice.key} ({slice.key})</span><b>{percent}%</b></>} />}
+        {s.topDiagnoses.length > 0 && <p className="physio-foot">% ของผู้ป่วยใน 5 กลุ่มนี้ (คน)</p>}
       </Card>
       <Card icon="📈" title="ผลสัมฤทธิ์การรักษา" sub="Outcomes" tone={2} waiting>
         <Waiting text="จำหน่าย/บรรลุเป้าหมาย · ทรงตัว/รักษาต่อเนื่อง · ส่งต่อ/ปรึกษาแพทย์เพิ่ม" />

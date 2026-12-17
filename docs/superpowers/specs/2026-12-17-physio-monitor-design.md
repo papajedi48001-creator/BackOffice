@@ -17,7 +17,7 @@ Requested by wasan, 2026-12-17 (thread "เพิ่ม monitor กายภา�
 - Charges: `opitemrece` of those vns summed by vn + icode (drug or not, item name, income) — as TTM.
 - รายเก่า: HN that has an earlier 015 visit before the range start; the rest are รายใหม่.
 - ช่วงก่อนหน้า: number of 015 visits in the same-length range just before (for "▲/▼ x% เทียบช่วงก่อน").
-- ขาดนัด (best effort): `oapp` rows with `depcode = '015'` and `nextdate` in the range up to today; missed = no `ovst`
+- ขาดนัด (best effort): `oapp` rows with `depcode = '015'` and `nextdate` in the range up to yesterday (today's may still come); missed = no `ovst`
   of that HN on that date. Run separately; if HOSxP refuses (column/table/grant) the card shows "รอข้อมูล" and the page still loads.
 - New HOSxP table: `oapp` (SELECT). Added to `infra/hosxp/grant-backoffice-api.sql`; the user gets the GRANT before merge.
 
@@ -38,14 +38,14 @@ Same structure as the example image: 4 KPI cards, then 3 + 3 cards.
 | สัดส่วนสิทธิการรักษา / รายได้ | donut of people by กลุ่มสิทธิ (TTM groups), top 4 + อื่น ๆ; amount in the tooltip |
 | Patient Education | รอข้อมูล |
 
-- Modality = non-drug line whose name has ultrasound/อัลตร้า, shock/ช็อก/ช็อค, traction/ดึง, hot pack/แผ่นร้อน/ประคบร้อน, cold/ประคบเย็น, TENS/กระตุ้นไฟฟ้า/electrical, laser/เลเซอร์, SWD/คลื่นสั้น, infrared, paraffin/พาราฟิน. Manual Therapy = other non-drug lines except ค่าบริการผู้ป่วยนอก.
-- Animation (A2): cards rise in one by one; numbers count up; pie/donut sweep; bars grow; gauge needles swing; coloured top border per card, icon badge in the card colour, icons bob slowly, background glows drift, cards lift on hover. All off under `prefers-reduced-motion`. Replays on every range change.
+- Modality = non-drug line whose name has (Latin words matched at the start of a word, so `tens` is not found in "Extension") ultrasound/อัลตร้า, shock/ช็อก/ช็อค, traction/ดึง, hot pack/แผ่นร้อน/ประคบร้อน, cold/ประคบเย็น, TENS/กระตุ้นไฟฟ้า/electrical, laser/เลเซอร์, SWD/คลื่นสั้น, infrared, paraffin/พาราฟิน. Manual Therapy = other non-drug lines except ค่าบริการผู้ป่วยนอก.
+- Animation (A2, recorded as a DESIGN.md Motion exception): cards rise in one by one; numbers count up; pie/donut sweep; bars grow; gauge needles swing; coloured top border per card, icon badge in the card colour, icons bob slowly, background glows drift, cards lift on hover. All off under `prefers-reduced-motion`. Replays on every range change.
 - Hover shows the value (`title` / tooltip); clicking a legend row dims the others.
 - Colours come from tokens (`--chart-*`, `--accent`), no new hex in page styles.
 
 ## Copied from monitor แพทย์แผนไทย (below the dashboard)
 
-- Date card (`TtmFilter`, presets, default เดือนนี้), banner "สรุปผลการดำเนินงาน · งานกายภาพบำบัด · โรงพยาบาลวาริชภูมิ".
+- Date card (`TtmFilter`, presets; with no range in the address the page opens on เดือนนี้, unlike TTM's วันนี้), banner "สรุปผลการดำเนินงาน · งานกายภาพบำบัด · โรงพยาบาลวาริชภูมิ".
 - ตารางสรุปตามสิทธิ: คน · ค่าหัตถการ/บริการ (non-drug) · ค่ายา/เวชภัณฑ์ (drug) · รวม, head rows ทั้งหมด / IPD / นอกเวลา (หลัง 16:00), with the KPI column beside it.
 - สรุปตามช่วงเวลา รายวัน/รายเดือน/รายปีงบ (table).
 - ผู้ให้บริการ and รายการค่าบริการ (top items) tables.

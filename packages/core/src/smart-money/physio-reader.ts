@@ -61,16 +61,17 @@ export function physioPreviousRange(start: string, end: string): { start: string
   return { start: shift(last, -(dayCount(start, end) - 1)), end: last };
 }
 
-/** Every SQL with its bound parameters; the department code and dates are never inlined. Appointments stop at today. */
+/** Every SQL with its bound parameters; the department code and dates are never inlined. Appointments stop at yesterday: today's may still come. */
 export function physioQueries(start: string, end: string, today: string): Record<keyof typeof PHYSIO_SQL, Query> {
   const dep = PHYSIO_DEPCODE;
   const previous = physioPreviousRange(start, end);
+  const yesterday = shift(today, -1);
   return {
     visits: { sql: PHYSIO_SQL.visits, params: [start, end, dep, start, end, dep] },
     items: { sql: PHYSIO_SQL.items, params: [start, end, dep] },
     returning: { sql: PHYSIO_SQL.returning, params: [dep, start, start, end, dep] },
     previous: { sql: PHYSIO_SQL.previous, params: [previous.start, previous.end, dep] },
-    appointments: { sql: PHYSIO_SQL.appointments, params: [dep, start, end < today ? end : today] }
+    appointments: { sql: PHYSIO_SQL.appointments, params: [dep, start, end < yesterday ? end : yesterday] }
   };
 }
 
@@ -83,7 +84,7 @@ const run = (tx: Database, { sql, params }: Query) => {
 };
 
 /**
- * Visits, charge lines, returning HNs and the previous count in one READ ONLY transaction; then appointments (`oapp`) on their own,
+ * Visits, charge lines, returning HNs and the previous count in one READ ONLY transaction; then appointments (`oapp`, up to yesterday) on their own,
  * so a HOSxP without that table, column or grant still shows the page with "รอข้อมูล". The URL holds the password and is never logged.
  */
 export const readPhysio: PhysioReader = async (connection, start, end, today) => {
@@ -94,7 +95,7 @@ export const readPhysio: PhysioReader = async (connection, start, end, today) =>
       visits: await run(tx, q.visits), items: await run(tx, q.items), returning: await run(tx, q.returning), previous: await run(tx, q.previous)
     }));
     let appointments: PhysioAppointments = null;
-    if (start <= today) {
+    if (start < today) {
       try {
         const [row] = await withReadOnlyFallback(hosxp, (tx) => run(tx, q.appointments));
         appointments = { total: Number(row?.total ?? 0), missed: Number(row?.missed ?? 0) };

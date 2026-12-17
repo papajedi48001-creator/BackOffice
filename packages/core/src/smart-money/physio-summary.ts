@@ -50,7 +50,8 @@ export type PhysioSummary = {
   doctors: PhysioTallyRow[]; items: PhysioItemRow[]; visitList: PhysioVisitRow[];
 };
 
-const hasAny = (text: string, words: readonly string[]) => { const lower = text.toLowerCase(); return words.some((word) => lower.includes(word)); };
+/** Thai words match anywhere; Latin words only at the start of a word, so "tens" is not found in "Extension exercise" ("shock" still finds "Shockwave"). */
+const hasAny = (text: string, words: readonly string[]) => { const lower = text.toLowerCase(); return words.some((word) => (/^[a-z ]+$/.test(word) ? new RegExp(`(^|[^a-z])${word}`).test(lower) : lower.includes(word))); };
 const OPD_FEE_WORDS = ['ค่าบริการผู้ป่วยนอก', 'ค่าบริการทางการแพทย์'];
 const MODALITY_WORDS = ['ultrasound', 'อัลตร้า', 'อัลตรา', 'shock', 'ช็อก', 'ช็อค', 'traction', 'ดึงคอ', 'ดึงหลัง', 'ดึงเอว', 'hot pack', 'hotpack', 'แผ่นร้อน', 'ประคบร้อน', 'cold pack', 'ประคบเย็น', 'tens', 'กระตุ้นไฟฟ้า', 'electrical', 'laser', 'เลเซอร์', 'swd', 'short wave', 'shortwave', 'คลื่นสั้น', 'infrared', 'อินฟราเรด', 'paraffin', 'พาราฟิน'];
 /** The three gauges, each by words in the item name. */

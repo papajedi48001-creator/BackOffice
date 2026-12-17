@@ -13,11 +13,12 @@ describe('physioQueries', () => {
     expect(q.returning.params).toEqual(['015', '2026-12-01', '2026-12-01', '2026-12-17', '015']);
     expect(q.previous.params).toEqual(['2026-11-14', '2026-11-30', '015']);
     expect(q.appointments.sql).toContain('FROM oapp');
-    expect(q.appointments.params).toEqual(['015', '2026-12-01', '2026-12-17']);
+    expect(q.appointments.params).toEqual(['015', '2026-12-01', '2026-12-16']);
   });
 
-  it('counts appointments only up to today', () => {
-    expect(physioQueries('2026-12-01', '2026-12-31', '2026-12-17').appointments.params).toEqual(['015', '2026-12-01', '2026-12-17']);
+  it('counts appointments only up to yesterday, so today\'s are not missed yet', () => {
+    expect(physioQueries('2026-12-01', '2026-12-31', '2026-12-17').appointments.params).toEqual(['015', '2026-12-01', '2026-12-16']);
+    expect(physioQueries('2026-11-01', '2026-11-30', '2026-12-17').appointments.params).toEqual(['015', '2026-11-01', '2026-11-30']);
   });
 });
 
