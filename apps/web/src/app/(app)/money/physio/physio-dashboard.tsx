@@ -64,7 +64,7 @@ function PhysioBody({ summary: s, start, end, single, afterFrom }: { summary: Ph
 
     {!single && <PhysioPeriods summary={s} start={start} end={end} />}
 
-    <div className="money-grid-2">
+    <div className="money-grid-2 physio-split">
       <section className="money-card">
         <h3>ผู้ให้บริการ</h3>
         <div className="money-table-wrap"><table aria-label="ผู้ให้บริการ">

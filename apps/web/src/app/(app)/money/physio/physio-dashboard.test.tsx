@@ -47,6 +47,7 @@ describe('PhysioDashboard', () => {
     expect(within(screen.getByRole('table', { name: 'สรุปรายปีงบ' })).getByText('ปีงบ 2570')).toBeInTheDocument();
     expect(within(screen.getByRole('table', { name: 'ผู้ให้บริการ' })).getAllByRole('row')).toHaveLength(3);
     expect(within(screen.getByRole('table', { name: 'รายการค่าบริการ' })).getAllByRole('row')[1]!.textContent).toBe('P1UltrasoundModality22350');
+    expect(screen.getByRole('table', { name: 'ผู้ให้บริการ' }).closest('.physio-split')).not.toBeNull();
     const list = screen.getByRole('table', { name: 'รายชื่อผู้รับบริการ' });
     expect(within(list).getAllByRole('row')).toHaveLength(4);
     expect(within(list).getByText('IPD')).toBeInTheDocument();
