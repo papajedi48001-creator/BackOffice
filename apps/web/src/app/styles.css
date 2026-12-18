@@ -1585,12 +1585,13 @@ h2.chat-window-title { cursor: default; }
 .physio-needle line { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
 .physio-needle-hub { fill: var(--ink); }
 .physio-gauge:nth-child(2) .physio-needle { transition-delay: .15s; } .physio-gauge:nth-child(3) .physio-needle { transition-delay: .3s; }
+.money-grid-2.physio-split { grid-template-columns: minmax(240px, 1fr) minmax(0, 3fr); }
 @keyframes physio-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes physio-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes physio-sweep { from { opacity: 0; transform: rotate(-90deg) scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes physio-bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
 @keyframes physio-drift { to { transform: translate(60px, 40px) scale(1.15); } }
-@media (max-width: 1100px) { .physio-row.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .physio-row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .money-grid-2.physio-split { grid-template-columns: 1fr; } .physio-row.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .physio-row { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .physio-row.is-four { grid-template-columns: minmax(0, 1fr); } .physio-pie { flex-direction: column; align-items: stretch; } .physio-pie svg { align-self: center; } }
 @media (prefers-reduced-motion: reduce) { .physio-hero::before, .physio-hero::after, .physio-card, .physio-icon, .physio-sweep, .physio-pie-label, .physio-pie-center, .physio-legend li { animation: none; } .physio-card, .physio-track i, .physio-needle, .physio-pie path { transition: none; } .physio-card:hover, .physio-pie path:hover { transform: none; } }
 .money-ttm table[aria-label="รายชื่อผู้รับบริการ"] { min-width: 1180px; }

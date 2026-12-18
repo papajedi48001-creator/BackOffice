@@ -10,5 +10,5 @@ export default async function PhysioPage({ searchParams }: { searchParams: Promi
   const context = await moneyContext({ page: 'physio' });
   if (!context.ok) return <MoneyPageMessage title="monitor กายภาพบำบัด" reason={context.reason} />;
   const data = await loadPhysioPage(context.database, await searchParams);
-  return <PhysioDashboard start={data.start} end={data.end} presets={data.presets} afterFrom={data.afterFrom} showConnectionLink={isAdmin(context.session)} outcome={data.outcome} />;
+  return <PhysioDashboard start={data.start} end={data.end} presets={data.presets} afterFrom={data.afterFrom} showConnectionLink={isAdmin(context.session)} outcome={data.outcome} satisfaction={data.satisfaction} />;
 }

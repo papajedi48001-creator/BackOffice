@@ -22,3 +22,10 @@ Spec: `docs/superpowers/specs/2026-12-17-physio-monitor-design.md`. Branch `clau
   Verify: `pnpm --filter @backoffice/web exec vitest run src/app/\(app\)/money/physio src/lib/modules.test.ts src/search-cards.test.ts`
 - [x] **5. Verify.** `pnpm lint && pnpm typecheck && pnpm test`, `git diff --check`, screenshot 1280/390 with demo data.
 - [ ] **6. PR**, GRANT for `oapp` to the user, merge on green CI.
+
+## Round 2 (2026-12-18)
+
+- [x] Task 7: `.physio-split` 25/75 (test: ผู้ให้บริการ table sits in `.physio-split`). Verify: `pnpm --filter @backoffice/web exec vitest run "src/app/(app)/money/physio/"`.
+- [x] Task 8: `packages/core/src/smart-money/physio-satisfaction.ts` — `parsePhysioSatisfaction(csv)`, `summarizePhysioSatisfaction(rows, start, end)`; tests first in `physio-satisfaction.test.ts`. Verify: `pnpm --filter @backoffice/core exec vitest run src/smart-money/physio-satisfaction.test.ts`.
+- [x] Task 9: `apps/web/src/lib/money/physio-satisfaction.ts` `readPhysioSatisfaction(fetcher)` (timeout, revalidate 300, null on failure, logs code only); `loadPhysioPage` loads it beside HOSxP; hero card shows it. Tests first in the reader, physio-load and physio-hero tests.
+- [ ] Task 10: lint, typecheck, full test, review, PR, merge on green.

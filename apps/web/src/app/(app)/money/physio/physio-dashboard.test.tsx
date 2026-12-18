@@ -14,7 +14,7 @@ const summary = summarizePhysio({
   items: [item('v1'), item('v1', { icode: 'D1', itemName: 'Ibuprofen', isDrug: true, amount: 30 }), item('v2', { amount: 200 }), item('v3', { icode: 'P2', itemName: 'Exercise', amount: 100 })],
   returningHns: [], previousVisits: 0, appointments: null
 }, rules);
-const base: PhysioDashboardProps = { start: '2026-12-01', end: '2026-12-02', presets: ttmPresets('2026-12-17'), afterFrom: '16:00', showConnectionLink: false, outcome: { kind: 'data', summary } };
+const base: PhysioDashboardProps = { start: '2026-12-01', end: '2026-12-02', presets: ttmPresets('2026-12-17'), afterFrom: '16:00', showConnectionLink: false, outcome: { kind: 'data', summary }, satisfaction: { responses: 3, average: 4.5, percent: 90 } };
 
 describe('PhysioDashboard', () => {
   it('puts the dashboard right under the date card, then the banner', () => {
@@ -47,6 +47,8 @@ describe('PhysioDashboard', () => {
     expect(within(screen.getByRole('table', { name: 'สรุปรายปีงบ' })).getByText('ปีงบ 2570')).toBeInTheDocument();
     expect(within(screen.getByRole('table', { name: 'ผู้ให้บริการ' })).getAllByRole('row')).toHaveLength(3);
     expect(within(screen.getByRole('table', { name: 'รายการค่าบริการ' })).getAllByRole('row')[1]!.textContent).toBe('P1UltrasoundModality22350');
+    expect(screen.getByRole('table', { name: 'ผู้ให้บริการ' }).closest('.physio-split')).not.toBeNull();
+    expect(screen.getByRole('region', { name: 'ความพึงพอใจเฉลี่ย' })).toHaveTextContent('จาก 3 แบบประเมิน');
     const list = screen.getByRole('table', { name: 'รายชื่อผู้รับบริการ' });
     expect(within(list).getAllByRole('row')).toHaveLength(4);
     expect(within(list).getByText('IPD')).toBeInTheDocument();
