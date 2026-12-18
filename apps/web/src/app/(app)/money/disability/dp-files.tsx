@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { DpYearSummary } from '@backoffice/core';
-import { ActionDialog } from '../../../../../components/action-dialog';
-import { bangkokToday, formatBangkokDateOnly, formatBangkokTime } from '../../../../../lib/bangkok-time';
-import { moneyErrorMessage } from '../../../../../lib/money-client';
-import { formatMoney } from '../../dental/dental-format';
+import { ActionDialog } from '../../../../components/action-dialog';
+import { bangkokToday, formatBangkokDateOnly, formatBangkokTime } from '../../../../lib/bangkok-time';
+import { moneyErrorMessage } from '../../../../lib/money-client';
+import { formatMoney } from '../dental/dental-format';
 
 const updatedAt = (instant: string) => `${formatBangkokDateOnly(bangkokToday(new Date(instant)))} ${formatBangkokTime(instant)}`;
 const count = (n: number) => n.toLocaleString('en-US');

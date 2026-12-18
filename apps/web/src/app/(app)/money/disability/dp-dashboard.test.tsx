@@ -110,11 +110,12 @@ describe('DpDashboard', () => {
     expect(Object.keys(downloadDpExport.mock.calls[0]![0] as object)).toEqual(['ช่วงเวลา', 'รายบริการ', 'แนวโน้ม', 'รายการ']);
   });
 
-  it('says there is no data with a link for managers, and shows a load failure', async () => {
+  it('says there is no data and points managers at the heading button, and shows a load failure', async () => {
     serve({ years: [], records: [] });
     render(<DpDashboard canManage />);
     expect(await screen.findByRole('heading', { name: 'ยังไม่มีข้อมูล' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'หน้าจัดการไฟล์' })).toHaveAttribute('href', '/money/disability/files');
+    expect(screen.getByText(/กดปุ่ม "นำเข้าไฟล์บริการฟื้นฟู" ด้านบน/)).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
     vi.unstubAllGlobals();
     serve({ error: 'FORBIDDEN' }, 403);
     render(<DpDashboard canManage={false} />);

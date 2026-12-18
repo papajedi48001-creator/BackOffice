@@ -1,9 +1,11 @@
-import { isAdmin, moneyCan } from '@backoffice/core';
+import { DpRecordService, isAdmin, moneyCan, type DpYearSummary } from '@backoffice/core';
+import { getNationalIdProtector } from '../../../../lib/national-id';
 import { moneyContext, MoneyPageMessage } from '../money-page';
 import { OfcMonitor } from '../ofc/ofc-monitor';
 import { loadDisabilityPage } from './disability-load';
 import { DisabilityTabs } from './disability-tabs';
 import { DpDashboard } from './dp-dashboard';
+import { DpImportDialog } from './dp-import-dialog';
 import { ImcMonitor } from './imc-monitor';
 
 export const dynamic = 'force-dynamic';
@@ -18,9 +20,16 @@ export default async function DisabilityFundPage({ searchParams }: { searchParam
   if (!context.ok) return <MoneyPageMessage title={TITLE} reason={context.reason} />;
   const data = await loadDisabilityPage(context, await searchParams, (page) => moneyCan(context.member, context.manages, page));
   if (!data) return <MoneyPageMessage title={TITLE} reason="forbidden" />;
+  // ผู้ดูแล Smart Money import บริการฟื้นฟู files from the heading button; the records API checks manage again.
+  const protector = getNationalIdProtector();
+  let years: readonly DpYearSummary[] = [];
+  if (context.manages) {
+    const listed = await new DpRecordService(context.database, protector).summaries(context.session);
+    if (listed.ok) years = listed.years;
+  }
   return <>
     <section className="nhso imc-page">
-      <h2>{TITLE}</h2>
+      <div className="page-heading"><h2>{TITLE}</h2>{context.manages && <div className="page-actions"><DpImportDialog years={years} keyReady={!!protector} /></div>}</div>
       <DisabilityTabs cards={data.cards} />
       {data.current === 'imc' && <ImcMonitor canManage={context.manages} />}
     </section>

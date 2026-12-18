@@ -3,22 +3,22 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 const { refresh, readDpFile } = vi.hoisted(() => ({ refresh: vi.fn(), readDpFile: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
-vi.mock('../../../../../lib/money/dp-sheet', async (importOriginal) => ({ ...await importOriginal<typeof import('../../../../../lib/money/dp-sheet')>(), readDpFile }));
-import { DpUpload } from './dp-upload';
+vi.mock('../../../../lib/money/dp-sheet', async (importOriginal) => ({ ...await importOriginal<typeof import('../../../../lib/money/dp-sheet')>(), readDpFile }));
+import { DpImportDialog } from './dp-import-dialog';
 
 afterEach(() => { vi.unstubAllGlobals(); refresh.mockReset(); readDpFile.mockReset(); });
 const pick = (files: File[]) => fireEvent.change(screen.getByLabelText('เลือกไฟล์บริการฟื้นฟู'), { target: { files } });
 const answer = (body: object, status = 200) => new Response(JSON.stringify(body), { status });
 
 
-/** The upload opens as a popup (FormDialog) from its button, like every add form. */
-const open = () => { render(<DpUpload />); fireEvent.click(screen.getByRole('button', { name: 'อัปโหลดไฟล์บริการฟื้นฟู' })); };
+/** The upload lives in the นำเข้าไฟล์บริการฟื้นฟู popup on กองทุนฟื้นฟูสมรรถภาพ. */
+const open = () => { render(<DpImportDialog years={[]} keyReady />); fireEvent.click(screen.getByRole('button', { name: 'นำเข้าไฟล์บริการฟื้นฟู' })); };
 
 it('keeps the drop zone in a popup that opens from its button and closes only from its buttons', () => {
-  render(<DpUpload />);
+  render(<DpImportDialog years={[]} keyReady />);
   expect(screen.queryByLabelText('เลือกไฟล์บริการฟื้นฟู')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'อัปโหลดไฟล์บริการฟื้นฟู' }));
-  expect(screen.getByRole('dialog', { name: 'อัปโหลดไฟล์บริการฟื้นฟู' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'นำเข้าไฟล์บริการฟื้นฟู' }));
+  expect(screen.getByRole('dialog', { name: 'นำเข้าไฟล์บริการฟื้นฟู' })).toBeInTheDocument();
   expect(screen.getByLabelText('เลือกไฟล์บริการฟื้นฟู')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'ยกเลิก' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

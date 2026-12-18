@@ -428,7 +428,7 @@ describe('Smart Money module', () => {
 
   it('shows a money-manager every section without membership', async () => {
     const manager = subject({ roles: [{ name: 'money-manager', organizationId: null }] });
-    expect(await shown(fakeDb(null), manager)).toEqual(['/money/dental', '/money/nhso', '/money/nhso/files', '/money/fdh', '/money/fdh/files', '/money/disability', '/money/disability/files', '/money/ttm', '/money/physio', '/money/herb', '/money/ipd', '/money/settings']);
+    expect(await shown(fakeDb(null), manager)).toEqual(['/money/dental', '/money/nhso', '/money/nhso/files', '/money/fdh', '/money/fdh/files', '/money/disability', '/money/ttm', '/money/physio', '/money/herb', '/money/ipd', '/money/settings']);
     expect(await availableModules([money()], fakeDb(null), manager)).toHaveLength(1);
   });
 });
