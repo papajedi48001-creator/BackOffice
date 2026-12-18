@@ -22,6 +22,11 @@ describe('parsePhysioSatisfaction', () => {
     ]);
   });
 
+  it('drops answers with no score, impossible dates, and everything when no [..] column exists', () => {
+    expect(parsePhysioSatisfaction([header, '"17/12/2026, 10:00:00","ผู้ป่วย","UC","","-","","x"', '"12/17/2026, 10:00:00","ผู้ป่วย","UC","5","5","5",""'].join('\n'))).toEqual([]);
+    expect(parsePhysioSatisfaction('"ประทับเวลา","คะแนน"\n"17/12/2026, 10:00:00","5"')).toEqual([]);
+  });
+
   it('returns nothing for an empty or header-only sheet', () => {
     expect(parsePhysioSatisfaction('')).toEqual([]);
     expect(parsePhysioSatisfaction(header)).toEqual([]);

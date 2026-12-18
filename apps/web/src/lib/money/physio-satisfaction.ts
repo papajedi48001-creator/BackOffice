@@ -10,8 +10,8 @@ export async function readPhysioSatisfaction(start: string, end: string, fetcher
     if ((response.headers.get('content-type') ?? '').includes('text/html')) throw Object.assign(new Error('sheet'), { code: 'NOT_CSV' });
     return summarizePhysioSatisfaction(parsePhysioSatisfaction(await response.text()), start, end);
   } catch (error) {
-    const code = (error as { code?: unknown }).code;
-    console.error('[smart-money] physio satisfaction sheet unavailable', typeof code === 'string' ? code : (error as Error).name);
+    const code = error instanceof Error ? ((error as { code?: unknown }).code ?? error.name) : 'UNKNOWN';
+    console.error('[smart-money] physio satisfaction sheet unavailable', typeof code === 'string' ? code : 'UNKNOWN');
     return null;
   }
 }

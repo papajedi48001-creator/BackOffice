@@ -1585,10 +1585,10 @@ h2.chat-window-title { cursor: default; }
 .physio-needle line { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
 .physio-needle-hub { fill: var(--ink); }
 .physio-gauge:nth-child(2) .physio-needle { transition-delay: .15s; } .physio-gauge:nth-child(3) .physio-needle { transition-delay: .3s; }
+.money-grid-2.physio-split { grid-template-columns: minmax(240px, 1fr) minmax(0, 3fr); }
 @keyframes physio-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes physio-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes physio-sweep { from { opacity: 0; transform: rotate(-90deg) scale(.6); } to { opacity: 1; transform: none; } }
-.money-grid-2.physio-split { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
 @keyframes physio-bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
 @keyframes physio-drift { to { transform: translate(60px, 40px) scale(1.15); } }
 @media (max-width: 1100px) { .money-grid-2.physio-split { grid-template-columns: 1fr; } .physio-row.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .physio-row { grid-template-columns: minmax(0, 1fr); } }

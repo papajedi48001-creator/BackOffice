@@ -69,7 +69,7 @@ Exact keyword lists, table column widths, tooltip wording.
 ## Round 2 (2026-12-18)
 
 - ผู้ให้บริการ / รายการค่าบริการ cards: 25% / 75% (`.physio-split`, stacks under 1100px).
-- ความพึงพอใจเฉลี่ย comes from the PT Google Form responses sheet `1SfligOea-kwlqCzh2zqsQdqsHZyEVVRhVezlKnqs-3o` (gid `289716400`), read server-side as CSV through the public `gviz/tq?tqx=out:csv` endpoint (the sheet is shared "anyone with the link"). No credentials, nothing stored.
+- ความพึงพอใจเฉลี่ย comes from the PT Google Form responses sheet `1SfligOea-kwlqCzh2zqsQdqsHZyEVVRhVezlKnqs-3o` (gid `289716400`), read server-side as CSV through the public `gviz/tq?tqx=out:csv` endpoint (the sheet is shared "anyone with the link"). No credentials; Next's data cache keeps the CSV for 5 minutes, and only dates and scores are parsed.
   - Score columns: every header with `[...]` (the rating grid, 10 items); a cell counts when it starts with 1–5 (`5 = 😍มากที่สุด`).
   - Responses are kept when ประทับเวลา (`d/M/yyyy, H:mm:ss`, Bangkok; a Buddhist year is converted) falls in the chosen range.
   - Card: average of all scores in range to 2 decimals `/ 5`, `คิดเป็น X%` (average ÷ 5), `จาก N แบบประเมิน`. No responses → รอข้อมูล "ยังไม่มีแบบประเมินในช่วงนี้". Sheet unreachable (5 s timeout, cached 5 min) → รอข้อมูล "อ่าน Google Sheet ไม่ได้"; the rest of the page still loads. Free-text answers are never read out.
