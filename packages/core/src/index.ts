@@ -165,6 +165,7 @@ export * from './smart-money/ttm-reader';
 export * from './smart-money/physio-summary';
 export * from './smart-money/physio-service';
 export * from './smart-money/physio-reader';
+export * from './smart-money/physio-satisfaction';
 export * from './smart-money/herb-rules';
 export * from './smart-money/herb-summary';
 export * from './smart-money/herb-service';
