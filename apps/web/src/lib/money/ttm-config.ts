@@ -1,6 +1,6 @@
 import { TTM_PROCEDURES, type TtmRules, type TtmSettingKey, type TtmSettings } from '@backoffice/core';
 
-/** The legacy `.env` names of the monitor แพทย์แผนไทย settings (see the mapping page); unset = the default list or rule. */
+/** The legacy `.env` names of the Monitor แพทย์แผนไทย settings (see the mapping page); unset = the default list or rule. */
 export const TTM_ENV_KEYS = ['TTM_AUTO_DETECT', 'TTM_MASSAGE_INCOME', 'TTM_HERB_INCOME', 'TTM_MASSAGE_ICODES', 'TTM_HERB_ICODES', 'TTM_OPD_FEE_ICODES', 'TTM_AFTER_HOURS_FROM', 'TTM_KIND_MAP', 'TTM_RIGHT_MAP'] as const;
 
 /** `TTM_RIGHT_MAP` → `right_map` …, for `ttmRules`. */

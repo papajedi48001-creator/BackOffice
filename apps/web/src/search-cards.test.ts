@@ -16,14 +16,14 @@ const exempt = new Set(['app/(app)/admin/person-picker.tsx', 'app/(app)/fleet/se
   'app/(app)/money/fdh/fdh-detail.tsx',
   // The row search inside the รายการ tab of Point ฟื้นฟูผู้พิการ, under its filter search-card.
   'app/(app)/money/disability/dp-detail.tsx',
-  // The row searches of monitor แพทย์แผนไทย (รายชื่อผู้รับบริการ, รายการค่าใช้จ่าย), under its date filter search-card.
+  // The row searches of Monitor แพทย์แผนไทย (รายชื่อผู้รับบริการ, รายการค่าใช้จ่าย), under its date filter search-card.
   'app/(app)/money/ttm/ttm-dashboard.tsx',
   'app/(app)/money/ttm/mapping/ttm-item-table.tsx',
   // The drug search of การจ่ายยาสมุนไพร (รายยาสมุนไพร), under its date filter search-card.
   'app/(app)/money/herb/herb-dashboard.tsx',
   // The REP, Home ward and patient row searches inside the tabs of Monitor IPD, under its date filter search-card.
   'app/(app)/money/ipd/ipd-dashboard.tsx',
-  // The รายชื่อผู้รับบริการ search of monitor กายภาพบำบัด, under its date filter search-card.
+  // The รายชื่อผู้รับบริการ search of Monitor กายภาพบำบัด, under its date filter search-card.
   'app/(app)/money/physio/physio-dashboard.tsx']);
 const filterForms = [/method="get"/, /type="search"/, /className="(?:leave|lab|money-date)-filter"/];
 
