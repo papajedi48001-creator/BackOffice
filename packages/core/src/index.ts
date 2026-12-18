@@ -176,6 +176,7 @@ export * from './smart-money/ofc-service';
 export * from './smart-money/ofc-reader';
 export * from './smart-money/ipd-report';
 export * from './smart-money/ipd-summary';
+export * from './smart-money/ipd-overview';
 export * from './smart-money/ipd-service';
 export * from './smart-money/ipd-reader';
 export { recordDentalExport } from './smart-money/money-db';

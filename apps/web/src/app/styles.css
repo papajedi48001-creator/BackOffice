@@ -1678,6 +1678,72 @@ h2.chat-window-title { cursor: default; }
 .money-ipd .money-table-wrap table { min-width: 720px; }
 .money-ipd .money-table-wrap td, .money-ipd .money-table-wrap th { white-space: nowrap; }
 .money-ipd .money-table-wrap td.ofc-wrap { white-space: normal; min-width: 140px; }
+/* Monitor IPD ภาพรวม, laid out like the Gemini dashboard: group tabs, STM total, group cards, six figures, charts, tables. */
+.ipdo { --ipdo-paid: #059669; --ipdo-wait: #3b82f6; --ipdo-error: #f59e0b; --ipdo-unsent: #e11d48; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.ipdo > *, .ipdo-groups > *, .ipdo-kpis > *, .ipdo-charts > * { min-width: 0; }
+.ipdo-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.ipdo-tabs button { flex: none; border: 1px solid var(--line, #e2e8f0); background: #f8fafc; color: #334155; border-radius: 10px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.ipdo-tabs button::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 2px; background: currentColor; }
+.ipdo-tabs button.is-all::before { display: none; }
+.ipdo-tabs button.is-inside::before { background: #10b981; } .ipdo-tabs button.is-outside::before { background: #3b82f6; } .ipdo-tabs button.is-homeward::before { background: #a855f7; }
+.ipdo-tabs button.is-active { background: #0f766e; border-color: #0f766e; color: #fff; }
+.ipdo-hero { border-radius: 16px; padding: 20px 22px; color: #fff; background: linear-gradient(110deg, #0c4a4f, #0f2f4f 60%, #1e1b4b); display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
+.ipdo-hero p { margin: 0; } .ipdo-hero small { opacity: .8; }
+.ipdo-hero-main { display: flex; gap: 16px; align-items: center; flex: 1 1 300px; min-width: 0; }
+.ipdo-hero-icon { width: 56px; height: 56px; border-radius: 14px; background: #34d399; color: #064e3b; display: grid; place-items: center; font-size: 1.6rem; font-weight: 700; flex: none; }
+.ipdo-tag { display: inline-block; background: rgba(16, 185, 129, .18); color: #a7f3d0; border: 1px solid rgba(167, 243, 208, .35); border-radius: 999px; padding: 1px 10px; font-size: .8rem; font-weight: 600; }
+.ipdo-hero-amount { display: block; font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.1; margin: 6px 0; }
+.ipdo-rate { display: inline-block; background: rgba(16, 185, 129, .2); color: #6ee7b7; border-radius: 8px; padding: 2px 10px; font-weight: 600; font-size: .85rem; }
+.ipdo-minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0; flex: 1 1 480px; min-width: 0; }
+.ipdo-minis div { border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .07); border-radius: 12px; padding: 8px 12px; }
+.ipdo-minis dt { font-size: .8rem; opacity: .8; } .ipdo-minis dd { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.ipdo-minis .is-warn { background: rgba(245, 158, 11, .18); border-color: rgba(252, 211, 77, .45); color: #fde68a; }
+.ipdo-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ipdo-group { display: flex; flex-direction: column; gap: 4px; text-align: left; border: 0; border-radius: 16px; padding: 16px 18px; color: #fff; font: inherit; cursor: pointer; transition: transform .15s, opacity .15s; }
+.ipdo-group:hover { transform: translateY(-2px); } .ipdo-group.is-dim { opacity: .45; }
+.ipdo-group.is-inside { background: linear-gradient(140deg, #0f766e, #065f46); } .ipdo-group.is-outside { background: linear-gradient(140deg, #1d4ed8, #1e3a8a); } .ipdo-group.is-homeward { background: linear-gradient(140deg, #7c3aed, #4c1d95); }
+.ipdo-group .ipdo-tag { align-self: flex-start; background: rgba(255, 255, 255, .18); color: #fff; border-color: rgba(255, 255, 255, .3); }
+.ipdo-group-title { font-weight: 700; line-height: 1.3; margin-top: 4px; }
+.ipdo-group strong { font-size: 1.8rem; margin: 4px 0; }
+.ipdo-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; }
+.ipdo-row.is-rw { background: rgba(0, 0, 0, .2); border-radius: 8px; padding: 5px 10px; }
+.ipdo-chip { background: rgba(0, 0, 0, .25); border-radius: 6px; padding: 1px 8px; font-weight: 600; }
+.ipdo-row u { opacity: .85; font-size: .8rem; }
+.ipdo-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.ipdo-kpi { display: flex; flex-direction: column; border: 1px solid var(--line, #e2e8f0); background: #fff; border-radius: 14px; padding: 12px 14px; }
+.ipdo-kpi > span { color: #64748b; font-size: .8rem; } .ipdo-kpi strong { font-size: 1.45rem; margin: 4px 0; }
+.ipdo-kpi small { display: flex; justify-content: space-between; gap: 6px; color: #64748b; font-size: .8rem; }
+.ipdo-kpi em { font-style: normal; font-weight: 700; background: #ecfdf5; color: #047857; border-radius: 6px; padding: 0 6px; }
+.ipdo-kpi.is-rep strong { color: #0f766e; } .ipdo-kpi.is-stm strong { color: #047857; } .ipdo-kpi.is-paid strong { color: #065f46; }
+.ipdo-kpi.is-c { background: #fffbeb; border-color: #fde68a; } .ipdo-kpi.is-c strong { color: #d97706; } .ipdo-kpi.is-c em { background: #fef3c7; color: #b45309; }
+.ipdo-kpi.is-rw strong { color: #7c3aed; } .ipdo-kpi.is-rw em { background: #f5f3ff; color: #6d28d9; }
+.ipdo-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ipdo-charts .imc-block { margin: 0; }
+.ipdo-ring { margin: 8px 0 0; display: grid; gap: 12px; justify-items: center; }
+.ipdo-donut { width: 170px; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--ring)); display: grid; place-items: center; }
+.ipdo-donut span { width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--surface, #fff); display: grid; place-content: center; text-align: center; }
+.ipdo-donut strong { font-size: 1.3rem; } .ipdo-donut small { color: #64748b; font-size: .75rem; }
+.ipdo-ring figcaption, .ipdo-trend figcaption { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .8rem; color: #64748b; }
+.ipdo-ring figcaption i, .ipdo-trend figcaption i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.ipdo-ring i.is-paid { background: var(--ipdo-paid); } .ipdo-ring i.is-wait { background: var(--ipdo-wait); } .ipdo-ring i.is-error { background: var(--ipdo-error); } .ipdo-ring i.is-unsent { background: var(--ipdo-unsent); }
+.ipdo-trend { margin: 8px 0 0; } .ipdo-trend svg { width: 100%; height: 180px; display: block; }
+.ipdo-trend-bar { fill: #cbd5e1; } .ipdo-trend-line { stroke: #059669; stroke-width: 2.5; }
+.ipdo-trend-labels { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); font-size: .7rem; color: #64748b; text-align: center; margin-bottom: 6px; }
+.ipdo-trend-labels span { overflow: hidden; white-space: nowrap; }
+.ipdo-trend figcaption i.is-bar { background: #cbd5e1; } .ipdo-trend figcaption i.is-line { background: #059669; }
+.ipdo-unit { border: 1px solid var(--line, #e2e8f0); border-radius: 8px; padding: 3px 10px; font-size: .8rem; color: #64748b; }
+.ipdo-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+.ipdo-dot.is-inside { background: #10b981; } .ipdo-dot.is-outside { background: #3b82f6; } .ipdo-dot.is-homeward { background: #a855f7; }
+.ipdo-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.ipdo-yes { color: #059669; font-weight: 700; text-align: center; } .ipdo-no { color: #cbd5e1; text-align: center; } .ipdo-c { color: #d97706; font-weight: 700; text-align: center; }
+.ipdo-status { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: .8rem; font-weight: 600; }
+.ipdo-status.is-paid { background: #ecfdf5; color: #047857; } .ipdo-status.is-wait { background: #eff6ff; color: #1d4ed8; } .ipdo-status.is-error { background: #fef3c7; color: #b45309; } .ipdo-status.is-unsent { background: #fff1f2; color: #be123c; }
+.ipdo-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: #64748b; margin: 10px 0 0; }
+.ipdo-foot em { font-style: normal; font-weight: 600; border-radius: 8px; padding: 2px 10px; }
+.ipdo-foot em.is-rw { background: #f5f3ff; color: #6d28d9; } .ipdo-foot em.is-stm { background: #ecfdf5; color: #047857; }
+@media (max-width: 1100px) { .ipdo-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ipdo-charts, .ipdo-groups { grid-template-columns: minmax(0, 1fr); } .ipdo-minis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ipdo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .ipdo-group { transition: none; } }
 @media (max-width: 900px) { .ipd-pair { grid-template-columns: 1fr; } }
 .imc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
 .imc-head h3 { margin: 0; }
