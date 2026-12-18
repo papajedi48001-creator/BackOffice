@@ -16,7 +16,7 @@ export const FAKE_HOSXP_TABLES = [
   'CREATE TABLE pttype (pttype VARCHAR(2) PRIMARY KEY, name VARCHAR(150) NULL, hipdata_code VARCHAR(3) NULL) DEFAULT CHARSET=latin1',
   'CREATE TABLE paccountopd (pttype VARCHAR(2) NOT NULL, paccount VARCHAR(10) NOT NULL, paccount_year INT NOT NULL, last_modify DATETIME NULL) DEFAULT CHARSET=latin1',
   'CREATE TABLE paccount (paccount VARCHAR(10) NOT NULL, paccount_year INT NOT NULL, name VARCHAR(250) NULL) DEFAULT CHARSET=latin1',
-  // แพทย์แผนไทย (monitor แพทย์แผนไทย): services and the names its charge lines are read with.
+  // แพทย์แผนไทย (Monitor แพทย์แผนไทย): services and the names its charge lines are read with.
   'CREATE TABLE health_med_service (health_med_service_id INT AUTO_INCREMENT PRIMARY KEY, vn VARCHAR(13) NULL, hn VARCHAR(9) NOT NULL, an VARCHAR(9) NULL, service_date DATE NOT NULL, service_time TIME NULL, health_med_service_type_id INT NULL, health_med_doctor_id INT NULL, health_med_treatment_type_id INT NULL) DEFAULT CHARSET=latin1',
   'CREATE TABLE health_med_service_type (health_med_service_type_id INT PRIMARY KEY, health_med_service_type_name VARCHAR(150) NULL) DEFAULT CHARSET=latin1',
   'CREATE TABLE health_med_doctor (health_med_doctor_id INT PRIMARY KEY, health_med_doctor_name VARCHAR(150) NULL) DEFAULT CHARSET=latin1',

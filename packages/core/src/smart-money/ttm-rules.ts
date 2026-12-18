@@ -1,5 +1,5 @@
 /**
- * monitor แพทย์แผนไทย: how one HOSxP charge line, สิทธิ and service row are counted. A port of the legacy `TtmSummary` rules
+ * Monitor แพทย์แผนไทย: how one HOSxP charge line, สิทธิ and service row are counted. A port of the legacy `TtmSummary` rules
  * (Smart Money `modules/ttm_monitor`); round 6 (การจ่ายยาสมุนไพร) uses the same herb list and สิทธิ groups.
  */
 

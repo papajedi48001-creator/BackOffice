@@ -18,13 +18,13 @@ const KIND_KEYS = Object.keys(TTM_KINDS) as TtmKind[];
 const PERIODS: Record<TtmPeriodType, string> = { day: 'รายวัน', month: 'รายเดือน', fy: 'รายปีงบ' };
 const HOSPITAL = 'โรงพยาบาลวาริชภูมิ';
 
-/** monitor แพทย์แผนไทย: the legacy daily report (index.php + dashboard.js) in the BackOffice shell. */
+/** Monitor แพทย์แผนไทย: the legacy daily report (index.php + dashboard.js) in the BackOffice shell. */
 export function TtmDashboard({ start, end, presets, periodText, afterFrom, showConnectionLink, outcome }: TtmDashboardProps) {
   const single = start === end;
   const summary = outcome.kind === 'data' ? outcome.summary : null;
   const query = new URLSearchParams({ start, end }).toString();
   return <section className="money-ttm">
-    <h2 className="visually-hidden">monitor แพทย์แผนไทย</h2>
+    <h2 className="visually-hidden">Monitor แพทย์แผนไทย</h2>
     <TtmFilter key={`filter-${start}|${end}`} path="/money/ttm" start={start} end={end} presets={presets}>
       <Link className="button-secondary" href={`/money/ttm/mapping?${query}`}>ตรวจสอบการจับคู่รหัส</Link>
       {summary && summary.visits > 0 && <button type="button" className="button-secondary" onClick={() => void downloadTtmExport(ttmExport(summary, { start, end, period: periodText, afterFrom, matrixRows: ttmMatrixRows(summary.matrix) }), start, end)}>ดาวน์โหลด Excel</button>}
