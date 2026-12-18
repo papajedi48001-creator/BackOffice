@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useState } from 'react';
-import type { PhysioSummary } from '@backoffice/core';
+import type { PhysioSatisfaction, PhysioSummary } from '@backoffice/core';
 import { ttmBaht, ttmNum } from '../../../../lib/money/ttm-views';
 
 /** Each card's colour: a chart token (0 = the module colour). */
@@ -103,7 +103,7 @@ function Gauge({ name, percent, level, visits, arrived }: { name: string; percen
 }
 
 /** The dashboard above the report (แบบ A2): the example image's ten cards, animated in, with รอข้อมูล where HOSxP has no data. */
-export function PhysioHero({ summary: s }: { summary: PhysioSummary }) {
+export function PhysioHero({ summary: s, satisfaction = null }: { summary: PhysioSummary; satisfaction?: PhysioSatisfaction | null }) {
   const arrived = useArrived();
   const visits = s.visits || 1;
   const opdPercent = Math.round((s.opdVisits / visits) * 100);
@@ -129,8 +129,13 @@ export function PhysioHero({ summary: s }: { summary: PhysioSummary }) {
           <span className="physio-icon" aria-hidden="true">🗓️</span>
         </div>
       </Card>
-      <Card icon="⭐" title="ความพึงพอใจเฉลี่ย" sub="Satisfaction" tone={1} waiting>
-        <div className="physio-kpi"><strong className="is-waiting">รอข้อมูล</strong><p>Engagement Score<br />NPS Score</p><span className="physio-icon" aria-hidden="true">😊</span></div>
+      <Card icon="⭐" title="ความพึงพอใจเฉลี่ย" sub="Satisfaction" tone={1}>
+        <div className="physio-kpi">
+          {satisfaction && satisfaction.responses > 0
+            ? <><strong>{satisfaction.average.toFixed(2)}<small>/ 5</small></strong><p>คิดเป็น {satisfaction.percent}% · จาก {ttmNum(satisfaction.responses)} แบบประเมิน<br />แบบประเมินความพึงพอใจ (Google Form)</p></>
+            : <><strong className="is-waiting">รอข้อมูล</strong><p>{satisfaction ? 'ยังไม่มีแบบประเมินในช่วงนี้' : 'อ่าน Google Sheet ไม่ได้'}<br />แบบประเมินความพึงพอใจ (Google Form)</p></>}
+          <span className="physio-icon" aria-hidden="true">😊</span>
+        </div>
       </Card>
     </div>
     <div className="physio-row">

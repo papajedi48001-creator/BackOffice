@@ -2,27 +2,27 @@
 
 import Link from 'next/link';
 import { useId, useMemo, useState } from 'react';
-import type { PhysioItemKind, PhysioPeriodType, PhysioSummary, PhysioVisitRow, TtmPreset } from '@backoffice/core';
+import type { PhysioItemKind, PhysioPeriodType, PhysioSatisfaction, PhysioSummary, PhysioVisitRow, TtmPreset } from '@backoffice/core';
 import { formatBangkokDateOnly } from '../../../../lib/bangkok-time';
 import { ttmBaht, ttmDefaultPeriod, ttmNum, ttmPeriodLabel } from '../../../../lib/money/ttm-views';
 import { TtmFilter } from '../ttm/ttm-filter';
 import { PhysioHero } from './physio-hero';
 import type { PhysioOutcome } from './physio-load';
 
-export interface PhysioDashboardProps { start: string; end: string; presets: readonly TtmPreset[]; afterFrom: string; showConnectionLink: boolean; outcome: PhysioOutcome }
+export interface PhysioDashboardProps { start: string; end: string; presets: readonly TtmPreset[]; afterFrom: string; showConnectionLink: boolean; outcome: PhysioOutcome; satisfaction: PhysioSatisfaction | null }
 
 const PERIODS: Record<PhysioPeriodType, string> = { day: 'รายวัน', month: 'รายเดือน', fy: 'รายปีงบ' };
 const KIND_NAMES: Record<PhysioItemKind, string> = { manual: 'Manual Therapy', modality: 'Modality', opd_fee: 'ค่าบริการ OPD', drug: 'ยา/เวชภัณฑ์' };
 const HOSPITAL = 'โรงพยาบาลวาริชภูมิ';
 
 /** monitor กายภาพบำบัด: the dashboard (แบบ A2) under the date card, then the แพทย์แผนไทย-style report of แผนก 015. */
-export function PhysioDashboard({ start, end, presets, afterFrom, showConnectionLink, outcome }: PhysioDashboardProps) {
+export function PhysioDashboard({ start, end, presets, afterFrom, showConnectionLink, outcome, satisfaction }: PhysioDashboardProps) {
   const summary = outcome.kind === 'data' ? outcome.summary : null;
   const single = start === end;
   return <section className="money-ttm money-physio">
     <h2 className="visually-hidden">monitor กายภาพบำบัด</h2>
     <TtmFilter key={`filter-${start}|${end}`} path="/money/physio" start={start} end={end} presets={presets} />
-    {summary && summary.visits > 0 && <PhysioHero key={`hero-${start}|${end}`} summary={summary} />}
+    {summary && summary.visits > 0 && <PhysioHero key={`hero-${start}|${end}`} summary={summary} satisfaction={satisfaction} />}
     <header className="ttm-banner">
       <div><h3>สรุปผลการดำเนินงาน{single ? 'ประจำวัน' : ''}</h3><p>งานกายภาพบำบัด (แผนก 015) · {HOSPITAL}</p></div>
       <p className="ttm-date">{single ? formatBangkokDateOnly(start) : `${formatBangkokDateOnly(start)} – ${formatBangkokDateOnly(end)}`}</p>

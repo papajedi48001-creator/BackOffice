@@ -28,12 +28,26 @@ describe('PhysioHero', () => {
 
   it('marks the cards HOSxP cannot fill as รอข้อมูล', () => {
     render(<PhysioHero summary={summary} />);
-    for (const name of ['เวลารอคอยเฉลี่ย', 'ความพึงพอใจเฉลี่ย', 'ผลสัมฤทธิ์การรักษา', 'Patient Education']) {
+    for (const name of ['เวลารอคอยเฉลี่ย', 'ผลสัมฤทธิ์การรักษา', 'Patient Education']) {
       const card = screen.getByRole('region', { name });
       expect(card).toHaveTextContent('รอข้อมูล');
       expect(card).toHaveTextContent('ยังไม่มีข้อมูลใน HOSxP');
     }
     expect(screen.getByRole('region', { name: 'ปริมาณผู้รับบริการรวม' })).not.toHaveTextContent('ยังไม่มีข้อมูลใน HOSxP');
+  });
+
+  it('shows ความพึงพอใจเฉลี่ย from the Google Form sheet, or why it is waiting', () => {
+    const { unmount } = render(<PhysioHero summary={summary} satisfaction={{ responses: 12, average: 4.63, percent: 93 }} />);
+    const card = screen.getByRole('region', { name: 'ความพึงพอใจเฉลี่ย' });
+    expect(card).toHaveTextContent('4.63/ 5');
+    expect(card).toHaveTextContent('คิดเป็น 93% · จาก 12 แบบประเมิน');
+    expect(card).not.toHaveTextContent('รอข้อมูล');
+    unmount();
+    const { unmount: second } = render(<PhysioHero summary={summary} satisfaction={{ responses: 0, average: 0, percent: 0 }} />);
+    expect(screen.getByRole('region', { name: 'ความพึงพอใจเฉลี่ย' })).toHaveTextContent('รอข้อมูลยังไม่มีแบบประเมินในช่วงนี้');
+    second();
+    render(<PhysioHero summary={summary} satisfaction={null} />);
+    expect(screen.getByRole('region', { name: 'ความพึงพอใจเฉลี่ย' })).toHaveTextContent('รอข้อมูลอ่าน Google Sheet ไม่ได้');
   });
 
   it('draws the diagnoses, workload, gauges and payer mix', () => {

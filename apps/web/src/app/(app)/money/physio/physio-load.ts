@@ -1,12 +1,13 @@
-import { summarizePhysio, ttmPresets, ttmRange, ttmRules, type PhysioSummary, type TtmPreset } from '@backoffice/core';
+import { summarizePhysio, type PhysioSatisfaction, ttmPresets, ttmRange, ttmRules, type PhysioSummary, type TtmPreset } from '@backoffice/core';
 import type { Database } from '@backoffice/db';
 import { bangkokToday } from '../../../../lib/bangkok-time';
 import { physioService } from '../../../../lib/hosxp';
 import { ttmSettingsFromEnv } from '../../../../lib/money/ttm-config';
+import { readPhysioSatisfaction } from '../../../../lib/money/physio-satisfaction';
 import { readRuntimeValue } from '../../../../lib/runtime-env';
 
 export type PhysioOutcome = { kind: 'data'; summary: PhysioSummary } | { kind: 'error'; code: 'NOT_CONFIGURED' | 'HOSXP_FAILED' };
-export type PhysioPageData = { start: string; end: string; presets: TtmPreset[]; afterFrom: string; outcome: PhysioOutcome };
+export type PhysioPageData = { start: string; end: string; presets: TtmPreset[]; afterFrom: string; outcome: PhysioOutcome; satisfaction: PhysioSatisfaction | null };
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? '';
 
@@ -21,7 +22,7 @@ export async function loadPhysioPage(database: Database, params: Record<string, 
   const today = bangkokToday();
   const { start, end } = physioRange(params, today);
   const rules = ttmRules(ttmSettingsFromEnv(readRuntimeValue));
-  const loaded = await physioService(database).load(start, end, today);
+  const [loaded, satisfaction] = await Promise.all([physioService(database).load(start, end, today), readPhysioSatisfaction(start, end)]);
   const outcome: PhysioOutcome = loaded.ok ? { kind: 'data', summary: summarizePhysio(loaded.data, rules) } : { kind: 'error', code: loaded.code };
-  return { start, end, presets: ttmPresets(today), afterFrom: rules.afterHoursFrom, outcome };
+  return { start, end, presets: ttmPresets(today), afterFrom: rules.afterHoursFrom, outcome, satisfaction };
 }
