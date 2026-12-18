@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
 import type { DpStoredRecord, DpYearSummary } from '@backoffice/core';
 import { BarChart } from '../../../../components/bar-chart';
@@ -77,13 +76,12 @@ export function DpDashboard({ canManage }: { canManage: boolean }) {
       <span className="money-note" role="status">{data === null ? (failure ? '' : 'กำลังโหลดข้อมูล...') : empty ? 'ยังไม่มีข้อมูล' : dpStatusLine(records, data.years)}</span>
       <div className="nhso-bar-actions">
         <button type="button" onClick={() => void load()} disabled={loading}>โหลดข้อมูลล่าสุด</button>
-        {canManage && <Link className="nhso-link-button" href="/money/disability/files">จัดการไฟล์ (ผู้ดูแล)</Link>}
       </div>
     </div>
     {failure && <p className="money-alert" role="alert">{failure}</p>}
 
     {empty && <div className="money-empty"><h3>ยังไม่มีข้อมูล</h3>
-      {canManage ? <p>ผู้ดูแลอัปโหลดไฟล์ข้อมูลบริการฟื้นฟู (.csv / .zip) ได้ที่ <Link href="/money/disability/files">หน้าจัดการไฟล์</Link></p> : <p>ติดต่อผู้ดูแล Smart Money เพื่ออัปโหลดไฟล์</p>}</div>}
+      {canManage ? <p>ผู้ดูแลกดปุ่ม &quot;นำเข้าไฟล์บริการฟื้นฟู&quot; ด้านบนเพื่ออัปโหลดไฟล์ข้อมูลบริการฟื้นฟู (.csv / .zip)</p> : <p>ติดต่อผู้ดูแล Smart Money เพื่ออัปโหลดไฟล์</p>}</div>}
 
     {records.length > 0 && <>
       <section className="money-filter search-card fdh-filters" aria-label="ช่วงเวลาและตัวกรอง">

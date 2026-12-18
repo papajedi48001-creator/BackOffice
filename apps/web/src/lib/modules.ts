@@ -209,7 +209,6 @@ export const moduleRegistry: readonly ModuleEntry[] = [
     { href: '/money/fdh', labelKey: 'moneyFdh', visible: everyone, available: moneyMay('fdh') },
     { href: '/money/fdh/files', labelKey: 'moneyFdhFiles', visible: everyone, available: moneyMay('manage') },
     { href: '/money/disability', labelKey: 'moneyDisability', visible: everyone, available: moneyMay(['disability', 'ofc']) },
-    { href: '/money/disability/files', labelKey: 'moneyDisabilityFiles', visible: everyone, available: moneyMay('manage') },
     { href: '/money/ttm', labelKey: 'moneyTtm', visible: everyone, available: moneyMay('ttm') },
     { href: '/money/physio', labelKey: 'moneyPhysio', visible: everyone, available: moneyMay('physio') },
     { href: '/money/herb', labelKey: 'moneyHerb', visible: everyone, available: moneyMay('herb') },
