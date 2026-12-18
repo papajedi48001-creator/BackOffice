@@ -20,6 +20,7 @@ export type IpdOverview = {
   rows: IpdOverviewRow[];
   groups: Record<IpdGroup, IpdOverviewTotals>;
   total: IpdOverviewTotals;
+  /** AN (HOSxP) by month of วันจำหน่าย (every AN when HOSxP could not be read) and รายรับ STM. */
   months: { month: string; groups: Record<IpdGroup, { hosxp: number; paid: number }> }[];
 };
 
@@ -65,7 +66,7 @@ export function ipdOverview(admissions: readonly IpdAdmission[], hosxp: readonly
     const month = row.dischargeDate.slice(0, 7);
     if (!month) continue;
     const slot = byMonth.get(month) ?? { inside: { hosxp: 0, paid: 0 }, outside: { hosxp: 0, paid: 0 }, homeward: { hosxp: 0, paid: 0 } };
-    if (row.inHosxp) slot[row.group].hosxp += 1;
+    if (row.inHosxp || !useHosxp) slot[row.group].hosxp += 1;
     slot[row.group].paid = r2(slot[row.group].paid + (row.stmTotal ?? 0));
     byMonth.set(month, slot);
   }

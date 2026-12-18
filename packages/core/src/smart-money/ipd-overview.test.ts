@@ -64,6 +64,7 @@ describe('ipdOverview', () => {
     expect(off.hosxp).toBe('failed');
     expect(off.rows.every((row) => !row.inHosxp)).toBe(true);
     expect(off.total).toMatchObject({ base: 4, hosxp: 0, unsent: 0, rep: 3, stm: 2 });
+    expect(off.months.map((m) => m.groups.outside.hosxp)).toEqual([1, 1]);
   });
 
   it('has nothing to show for an empty range', () => {

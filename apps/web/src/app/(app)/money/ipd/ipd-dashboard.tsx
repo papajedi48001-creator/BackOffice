@@ -2,15 +2,16 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { IpdAdmission, IpdStatus, IpdSummary, TtmPreset } from '@backoffice/core';
+import type { IpdAdmission, IpdOverview as IpdOverviewData, IpdStatus, IpdSummary, TtmPreset } from '@backoffice/core';
 import { GroupedBarChart } from '../../../../components/grouped-bar-chart';
 import { formatBangkokDate, formatBangkokDateTime } from '../../../../lib/bangkok-time';
 import { IPD_GROUPS, IPD_STATUS, IPD_STATUS_ORDER, ipdRate, ipdRw } from '../../../../lib/money/ipd-views';
 import { int, money } from '../fdh/fdh-shared';
 import { TtmFilter } from '../ttm/ttm-filter';
+import { IpdOverview } from './ipd-overview';
 import { IpdUpload } from './ipd-upload';
 
-export interface IpdDashboardProps { start: string; end: string; presets: readonly TtmPreset[]; canManage: boolean; summary: IpdSummary; updatedAt: string | null; names: 'ok' | 'not-configured' | 'failed' }
+export interface IpdDashboardProps { start: string; end: string; presets: readonly TtmPreset[]; canManage: boolean; summary: IpdSummary; overview: IpdOverviewData; updatedAt: string | null; names: 'ok' | 'not-configured' | 'failed' }
 
 type Tab = 'overview' | 'groups' | 'stm' | 'homeward' | 'admissions';
 const day = (date: string) => (date ? formatBangkokDate(date) : '-');
@@ -22,26 +23,24 @@ const has = (text: string, query: string) => text.toLowerCase().includes(query.t
  * Monitor IPD: ผู้ป่วยใน UC จาก REP e-Claim เทียบ Statement (IPUCS) ตามช่วงวันจำหน่าย, laid out like the Gemini page it replaces:
  * ภาพรวม · แยกกลุ่มกองทุน (REP) · รายงาน STM · Home ward, plus สถานะรายผู้ป่วย. ผู้ดูแล Smart Money also get นำเข้า REP / Statement.
  */
-export function IpdDashboard({ start, end, presets, canManage, summary, updatedAt, names }: IpdDashboardProps) {
+export function IpdDashboard({ start, end, presets, canManage, summary, overview, updatedAt, names }: IpdDashboardProps) {
   const router = useRouter();
-  const empty = summary.admissions.length === 0;
+  const empty = overview.rows.length === 0;
   return <section className="money-ttm money-ipd">
     <TtmFilter key={`filter-${start}|${end}`} path="/money/ipd" start={start} end={end} presets={presets}>
       {canManage && <IpdUpload onDone={() => router.refresh()} />}
     </TtmFilter>
     <header className="ttm-banner">
-      <div><h3>Monitor IPD</h3><p>{`ผู้ป่วยใน UC: REP e-Claim เทียบ Statement (IPUCS) ตามวันจำหน่าย · ${updatedAt ? `นำเข้าไฟล์ล่าสุด ${formatBangkokDateTime(updatedAt)}` : 'ยังไม่ได้นำเข้า REP / Statement'}`}</p></div>
+      <div><h3>Monitor IPD</h3><p>{`ผู้ป่วยใน UC: HOSxP เทียบ REP e-Claim และ Statement (IPUCS) ตามวันจำหน่าย · ${updatedAt ? `นำเข้าไฟล์ล่าสุด ${formatBangkokDateTime(updatedAt)}` : 'ยังไม่ได้นำเข้า REP / Statement'}`}</p></div>
       <p className="ttm-date">{start === end ? day(start) : `${day(start)} – ${day(end)}`}</p>
     </header>
-    {names === 'failed' && <p className="money-alert" role="status">อ่านชื่อผู้ป่วยจาก HOSxP ไม่สำเร็จ ตารางแสดงเฉพาะ AN</p>}
-    {names === 'not-configured' && <p className="money-alert" role="status">ยังไม่ได้ตั้งค่าการเชื่อมต่อ HOSxP ตารางแสดงเฉพาะ AN</p>}
     {empty
-      ? <p className="money-empty">ไม่พบข้อมูล REP หรือ Statement ที่จำหน่ายในช่วงวันที่ที่เลือก</p>
-      : <IpdBody key={`body-${start}|${end}`} summary={summary} />}
+      ? <>{names !== 'ok' && <p className="money-alert" role="status">{names === 'failed' ? 'อ่านข้อมูลผู้ป่วยในจาก HOSxP ไม่สำเร็จ' : 'ยังไม่ได้ตั้งค่าการเชื่อมต่อ HOSxP'}</p>}<p className="money-empty">ไม่พบผู้ป่วยใน UC จาก HOSxP, REP หรือ Statement ที่จำหน่ายในช่วงวันที่ที่เลือก</p></>
+      : <IpdBody key={`body-${start}|${end}`} summary={summary} overview={overview} start={start} end={end} />}
   </section>;
 }
 
-function IpdBody({ summary: s }: { summary: IpdSummary }) {
+function IpdBody({ summary: s, overview, start, end }: { summary: IpdSummary; overview: IpdOverviewData; start: string; end: string }) {
   const [tab, setTab] = useState<Tab>('overview');
   const homeward = s.admissions.filter((row) => row.group === 'homeward');
   const tabs: [Tab, string][] = [['overview', 'ภาพรวม'], ['groups', 'แยกกลุ่มกองทุน (REP)'], ['stm', 'รายงาน STM'], ['homeward', `Home ward (${int(homeward.length)} ราย)`], ['admissions', 'รายผู้ป่วย']];
@@ -50,42 +49,11 @@ function IpdBody({ summary: s }: { summary: IpdSummary }) {
       {tabs.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'is-active' : ''} onClick={() => setTab(key)}>{label}</button>)}
     </div>
     <div role="tabpanel">
-      {tab === 'overview' && <Overview s={s} />}
+      {tab === 'overview' && <IpdOverview o={overview} start={start} end={end} />}
       {tab === 'groups' && <Groups s={s} />}
       {tab === 'stm' && <Statement s={s} />}
       {tab === 'homeward' && <Homeward rows={homeward} />}
       {tab === 'admissions' && <Admissions rows={s.admissions} />}
-    </div>
-  </>;
-}
-
-function Overview({ s }: { s: IpdSummary }) {
-  const passed = s.rep.cases ? Math.round((s.rep.passed / s.rep.cases) * 100) : 0;
-  return <>
-    <section className="money-kpis ipd-kpis" aria-label="สรุปภาพรวม">
-      <div className="money-kpi"><span>ผู้ป่วยทั้งหมด (ไม่นับซ้ำ)</span><strong>{int(s.people)} <em>ราย</em></strong><small>AN ใน REP หรือ Statement</small></div>
-      <div className="money-kpi is-accent"><span>ชดเชยรวม</span><strong>{money(s.compensation)} <em>บาท</em></strong><small>ได้รับตาม Statement หรือชดเชยสุทธิตาม REP ถ้ายังไม่มี Statement</small></div>
-    </section>
-    <div className="ipd-pair">
-      <section className="imc-block" aria-label="รายงาน STM">
-        <h4>รายงาน STM</h4>
-        <dl className="ipd-figures">
-          <div><dt>จำนวนผู้ป่วย</dt><dd>{`${int(s.stm.cases)} ราย`}</dd></div>
-          <div><dt>ผลรวม AdjRW2</dt><dd>{ipdRw(s.stm.adjrw2)}</dd></div>
-          <div><dt>ยอดชดเชยทั้งสิ้น (ก่อนหักเงินเดือน)</dt><dd>{`${money(s.stm.total)} บาท`}</dd></div>
-          <div className="is-strong"><dt>{`ยอดที่รับสุทธิ (หลังหักเงินเดือน สป. ${money(s.stm.salaryDeduct)} บาท)`}</dt><dd>{`${money(s.stm.net)} บาท`}</dd></div>
-        </dl>
-        <p className="money-note">{`หักเงินเดือนมีเป็นยอดต่อเอกสาร Statement: ${s.stm.docs.map((doc) => (doc.partial ? `${doc.period} ${money(doc.salaryDeduct)} บาท (ในช่วงนี้คิดตามสัดส่วน ${money(doc.applied)} บาท เพราะมีบางรายจำหน่ายนอกช่วง)` : `${doc.period} ${money(doc.salaryDeduct)} บาท`)).join(' · ') || '-'}`}</p>
-      </section>
-      <section className="imc-block" aria-label="รายงาน e-Claim">
-        <h4>{`รายงาน e-Claim · ผ่าน ${passed}%`}</h4>
-        <dl className="ipd-figures">
-          <div><dt>จำนวนผู้ป่วย</dt><dd>{`${int(s.rep.cases)} ราย`}</dd></div>
-          <div><dt>ผลรวม AdjRW2</dt><dd>{ipdRw(s.rep.adjrw2)}</dd></div>
-          <div><dt>ยอดเรียกเก็บรวม</dt><dd>{`${money(s.rep.claim)} บาท`}</dd></div>
-          <div className="is-strong"><dt>ยอดชดเชยสุทธิ สปสช.</dt><dd>{`${money(s.rep.net)} บาท`}</dd></div>
-        </dl>
-      </section>
     </div>
   </>;
 }
@@ -124,6 +92,15 @@ function Statement({ s }: { s: IpdSummary }) {
         <span>{`${title} · อัตราจ่าย ${t.rates.map(ipdRate).join(', ') || '-'}`}</span><strong>{money(t.total)} <em>บาท</em></strong>
         <small>{`${int(t.cases)} ราย (${percent(t.cases, s.stm.cases)}) · เรียกเก็บ ${money(t.claim)} · AdjRW2 ${ipdRw(t.adjrw2)}`}</small>
       </div>; })}
+    </section>
+    <section className="imc-block" aria-label="รายงาน STM">
+      <dl className="ipd-figures">
+        <div><dt>จำนวนผู้ป่วย</dt><dd>{`${int(s.stm.cases)} ราย`}</dd></div>
+        <div><dt>ผลรวม AdjRW2</dt><dd>{ipdRw(s.stm.adjrw2)}</dd></div>
+        <div><dt>ยอดชดเชยทั้งสิ้น (ก่อนหักเงินเดือน)</dt><dd>{`${money(s.stm.total)} บาท`}</dd></div>
+        <div className="is-strong"><dt>{`ยอดที่รับสุทธิ (หลังหักเงินเดือน สป. ${money(s.stm.salaryDeduct)} บาท)`}</dt><dd>{`${money(s.stm.net)} บาท`}</dd></div>
+      </dl>
+      <p className="money-note">{`หักเงินเดือนมีเป็นยอดต่อเอกสาร Statement: ${s.stm.docs.map((doc) => (doc.partial ? `${doc.period} ${money(doc.salaryDeduct)} บาท (ในช่วงนี้คิดตามสัดส่วน ${money(doc.applied)} บาท เพราะมีบางรายจำหน่ายนอกช่วง)` : `${doc.period} ${money(doc.salaryDeduct)} บาท`)).join(' · ') || '-'}`}</p>
     </section>
     <section className="imc-block" aria-labelledby="ipd-stm-chart">
       <h4 id="ipd-stm-chart">เปรียบเทียบยอดเรียกเก็บ vs ยอดชดเชยรวม แยกตาม REP</h4>

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { summarizeIpd, ttmPresets, type IpdRepLine, type IpdStmLine } from '@backoffice/core';
+import { ipdOverview, summarizeIpd, ttmPresets, type IpdRepLine, type IpdStmLine } from '@backoffice/core';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 import { IpdDashboard, type IpdDashboardProps } from './ipd-dashboard';
@@ -14,32 +14,68 @@ const summary = summarizeIpd(
   [{ docNo: '11093_IPUCS256810_01', cases: 2, adjrw2: 1, paid: 1350, salaryDeduct: 350 }],
   new Map([['A2', { hn: '000000002', name: 'นาง สมมุติ สอง' }]])
 );
-const base: IpdDashboardProps = { start: '2025-10-01', end: '2026-09-30', presets: ttmPresets('2026-12-17'), canManage: false, summary, updatedAt: null, names: 'ok' };
+const hosxp = [
+  { an: 'A1', hn: '000000001', name: 'นาย สมมุติ หนึ่ง', dischargeDate: '2026-09-05', province: '47' },
+  { an: 'A2', hn: '000000002', name: 'นาง สมมุติ สอง', dischargeDate: '2026-09-06', province: '47' },
+  { an: 'A3', hn: '000000003', name: 'นาย สมมุติ สาม', dischargeDate: '2026-09-09', province: '40' },
+  { an: 'U1', hn: '000000009', name: 'นาง ยังไม่ส่ง', dischargeDate: '2026-09-20', province: '47' }
+];
+const overview = ipdOverview(summary.admissions, hosxp, 'ok');
+const base: IpdDashboardProps = { start: '2025-10-01', end: '2026-09-30', presets: ttmPresets('2026-12-17'), canManage: false, summary, overview, updatedAt: null, names: 'ok' };
 
 describe('IpdDashboard', () => {
-  it('opens on ภาพรวม with the Statement and e-Claim totals', () => {
+  it('opens on ภาพรวม laid out like the Gemini page with AN (HOSxP) as the base', () => {
     render(<IpdDashboard {...base} />);
     expect(screen.getByRole('heading', { name: 'Monitor IPD' })).toBeInTheDocument();
-    const stmCard = screen.getByRole('region', { name: 'รายงาน STM' });
-    expect(stmCard).toHaveTextContent('2 ราย');
-    expect(stmCard).toHaveTextContent('1,350.00');
-    expect(stmCard).toHaveTextContent('หักเงินเดือน สป. 350.00');
-    expect(stmCard).toHaveTextContent('1,000.00');
-    const repCard = screen.getByRole('region', { name: 'รายงาน e-Claim' });
-    expect(repCard).toHaveTextContent('3 ราย');
-    expect(repCard).toHaveTextContent('1,530.00');
-    expect(repCard).toHaveTextContent('4,500.00');
-    expect(repCard).toHaveTextContent('ผ่าน 67%');
+    expect(screen.queryByText(/แดชบอร์ดติดตามการเบิกจ่ายผู้ป่วยใน/)).toBeNull();
+    expect(screen.getByRole('tab', { name: 'ภาพรวมทั้งหมด (3 กลุ่มสิทธิ)' })).toHaveAttribute('aria-selected', 'true');
+    const hero = screen.getByRole('region', { name: 'ยอดชดเชยรวม' });
+    expect(hero).toHaveTextContent('ยอดชดเชยรวมทุกสิทธิ (STM)');
+    expect(hero).toHaveTextContent('฿1,350');
+    expect(hero).toHaveTextContent('ยอดเรียกเก็บรวม฿3,530');
+    expect(hero).toHaveTextContent('ส่วนต่างรอชดเชย฿2,180');
+    const kpis = screen.getByRole('region', { name: 'สรุปการชนข้อมูล' });
+    expect(kpis).toHaveTextContent('AN (HOSxP)4ยอดตั้งต้น รพ.100%');
+    expect(kpis).toHaveTextContent('AN (REP)3ยังไม่ส่ง 1 AN75.0%');
+    expect(kpis).toHaveTextContent('AN (STM)2฿1,35050.0%');
+    expect(kpis).toHaveTextContent('ติด C / รอแก้1ส่วนต่าง REP-STM33.3%');
+    expect(screen.getByRole('table', { name: 'สรุปแยกตามกลุ่มสิทธิ' }).querySelector('tfoot')?.textContent).toBe('รวมทั้งหมด43213.50000.87503,5301,35038.24%');
     expect(screen.queryByRole('button', { name: 'นำเข้า REP / Statement' })).toBeNull();
-    const totals = screen.getByRole('region', { name: 'สรุปภาพรวม' });
-    expect(totals).toHaveTextContent('4 ราย');
-    expect(totals).toHaveTextContent('5,350.00 บาท');
     expect(screen.getByText('1 ต.ค. 2568 – 30 ก.ย. 2569')).toBeInTheDocument();
+  });
+
+  it('filters the whole ภาพรวม by กลุ่มสิทธิ from the tabs and the group cards', () => {
+    render(<IpdDashboard {...base} />);
+    fireEvent.click(screen.getByRole('tab', { name: '2. UC IP ต่างจังหวัดและสิทธิว่าง' }));
+    expect(screen.getByRole('region', { name: 'ยอดชดเชยรวม' })).toHaveTextContent('ยอดชดเชยรวมUC IP ต่างจังหวัด/สิทธิว่าง (STM)');
+    const list = screen.getByRole('table', { name: 'รายการ AN' });
+    expect(within(list).getAllByRole('row').slice(1).map((row) => (row as HTMLTableRowElement).cells[0]?.textContent)).toEqual(['A3', 'B1']);
+    fireEvent.click(screen.getByRole('button', { name: 'ยอดรายรับ Home ward (ดูแลผู้ป่วยในที่บ้าน): ดูรายการ AN' }));
+    expect(within(list).getAllByRole('row').slice(1).map((row) => (row as HTMLTableRowElement).cells[0]?.textContent)).toEqual(['A2']);
+  });
+
+  it('finds an AN by HN or หมายเหตุ and filters it by status', () => {
+    render(<IpdDashboard {...base} />);
+    const list = screen.getByRole('table', { name: 'รายการ AN' });
+    expect(within(list).getAllByRole('row').slice(1).map((row) => row.textContent)).toEqual([
+      'U1000000009นาง ยังไม่ส่งUC IP ในจังหวัด20 ก.ย. 2569-✓––-ยังไม่ส่ง REP',
+      'A3000000003นาย สมมุติ สามUC IP ต่างจังหวัด/สิทธิว่าง9 ก.ย. 25690.5000✓C–-ติด C438',
+      'B1--UC IP ต่างจังหวัด/สิทธิว่าง7 ก.ย. 25690.5000––✓900ได้รับโอนแล้ว · ไม่พบใน HOSxP (UC)',
+      'A2000000002นาง สมมุติ สองHome ward6 ก.ย. 25692.0000✓✓–-ส่ง REP แล้ว รอ STM',
+      'A1000000001นาย สมมุติ หนึ่งUC IP ในจังหวัด5 ก.ย. 25690.5000✓✓✓450ได้รับโอนแล้ว'
+    ]);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'ค้นหา AN, HN, หมายเหตุ' }), { target: { value: 'C438' } });
+    expect(within(list).getAllByRole('row').slice(1).map((row) => (row as HTMLTableRowElement).cells[0]?.textContent)).toEqual(['A3']);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'ค้นหา AN, HN, หมายเหตุ' }), { target: { value: '' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'กรองสถานะ' }), { target: { value: 'paid' } });
+    expect(within(list).getAllByRole('row').slice(1).map((row) => (row as HTMLTableRowElement).cells[0]?.textContent)).toEqual(['B1', 'A1']);
+    expect(screen.getByText('แสดง 2 จาก 5 รายการ')).toBeInTheDocument();
   });
 
   it('says when หักเงินเดือน is taken by share because the range holds part of a Statement', () => {
     const part = summarizeIpd([], [stm({ an: 'C1', total: 300 })], [{ docNo: '11093_IPUCS256810_01', cases: 2, adjrw2: 1, paid: 1200, salaryDeduct: 400 }], new Map());
     render(<IpdDashboard {...base} summary={part} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'รายงาน STM' }));
     expect(screen.getByRole('region', { name: 'รายงาน STM' })).toHaveTextContent('IPUCS256810_01 400.00 บาท (ในช่วงนี้คิดตามสัดส่วน 100.00 บาท เพราะมีบางรายจำหน่ายนอกช่วง)');
   });
 
@@ -91,10 +127,11 @@ describe('IpdDashboard', () => {
     expect(within(table).getAllByRole('row').map((row) => row.textContent)).toContain('19 ก.ย. 2569-A3035210.5000300.000.00-ติด ErrorC438690900337-');
   });
 
-  it('says when nothing was discharged in the range and when names could not be read', () => {
-    render(<IpdDashboard {...base} summary={summarizeIpd([], [], [], new Map())} />);
-    expect(screen.getByText('ไม่พบข้อมูล REP หรือ Statement ที่จำหน่ายในช่วงวันที่ที่เลือก')).toBeInTheDocument();
-    render(<IpdDashboard {...base} names="failed" />);
-    expect(screen.getByText('อ่านชื่อผู้ป่วยจาก HOSxP ไม่สำเร็จ ตารางแสดงเฉพาะ AN')).toBeInTheDocument();
+  it('says when nothing was discharged in the range and when HOSxP could not be read', () => {
+    const none = summarizeIpd([], [], [], new Map());
+    render(<IpdDashboard {...base} summary={none} overview={ipdOverview([], [], 'ok')} />);
+    expect(screen.getByText('ไม่พบผู้ป่วยใน UC จาก HOSxP, REP หรือ Statement ที่จำหน่ายในช่วงวันที่ที่เลือก')).toBeInTheDocument();
+    render(<IpdDashboard {...base} names="failed" overview={ipdOverview(summary.admissions, [], 'failed')} />);
+    expect(screen.getByText('อ่านข้อมูลผู้ป่วยในจาก HOSxP ไม่สำเร็จ ยอด AN (HOSxP) จึงใช้จำนวน AN ใน REP / Statement แทน')).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import type { IpdGroup, IpdStatus } from '@backoffice/core';
+import type { IpdGroup, IpdOverviewStatus, IpdStatus } from '@backoffice/core';
 import type { ImcTone } from './imc-views';
 
 /** กลุ่มกองทุน in the order of the Gemini page: ในจังหวัด, Home ward, ต่างจังหวัด/สิทธิว่าง. */
@@ -25,3 +25,20 @@ export const ipdRw = (value: number) => (+value || 0).toLocaleString('th-TH', { 
 export function ipdUploadLine(fileName: string, answer: { kind: 'rep' | 'stm'; rows: number; replaced: boolean }): string {
   return `✓ ${fileName} (${answer.kind === 'rep' ? 'REP' : 'Statement'}): ${answer.rows.toLocaleString('en-US')} ราย${answer.replaced ? ' · แทนที่ข้อมูลเดิม' : ''}`;
 }
+
+const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+/** `2026-09` → `ก.ย. 69` for the monthly chart. */
+export const ipdMonth = (month: string) => { const [y, m] = month.split('-').map(Number) as [number, number]; return `${TH_MONTHS[m - 1] ?? ''} ${String(y + 543).slice(2)}`; };
+/** Whole baht with ฿, as on the Gemini page. */
+export const ipdBaht = (value: number) => `฿${Math.round(+value || 0).toLocaleString('en-US')}`;
+/** Share in %, `digits` places; 0 when there is no whole. */
+export const ipdShare = (part: number, whole: number, digits = 1) => `${whole ? ((part / whole) * 100).toFixed(digits) : (0).toFixed(digits)}%`;
+
+/** The three กลุ่มสิทธิ of the ภาพรวม tab, in the Gemini order and colours. */
+export const IPD_OVERVIEW_GROUPS: readonly { key: IpdGroup; tab: string; tag: string; title: string; short: string }[] = [
+  { key: 'inside', tab: '1. UC IP วาริชภูมิและต่างอำเภอในจังหวัด', tag: 'กลุ่มสิทธิที่ 1 (ในจังหวัด)', title: 'ยอดรายรับ UC IP วาริชภูมิและต่างอำเภอภายในจังหวัด', short: 'UC IP ในจังหวัด' },
+  { key: 'outside', tab: '2. UC IP ต่างจังหวัดและสิทธิว่าง', tag: 'กลุ่มสิทธิที่ 2 (ต่างจังหวัด/ว่าง)', title: 'ยอดรายรับ UC IP ต่างจังหวัดและสิทธิว่าง', short: 'UC IP ต่างจังหวัด/สิทธิว่าง' },
+  { key: 'homeward', tab: '3. Home ward (ดูแลผู้ป่วยในที่บ้าน)', tag: 'กลุ่มสิทธิที่ 3 (Home ward)', title: 'ยอดรายรับ Home ward (ดูแลผู้ป่วยในที่บ้าน)', short: 'Home ward' }
+];
+/** สถานะของ AN ในรายการชนข้อมูล. */
+export const IPD_OVERVIEW_STATUS: Readonly<Record<IpdOverviewStatus, string>> = { paid: 'ได้รับโอนแล้ว', waiting: 'ส่ง REP แล้ว รอ STM', error: 'ติด C / รอแก้', unsent: 'ยังไม่ส่ง REP' };

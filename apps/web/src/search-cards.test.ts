@@ -23,6 +23,7 @@ const exempt = new Set(['app/(app)/admin/person-picker.tsx', 'app/(app)/fleet/se
   'app/(app)/money/herb/herb-dashboard.tsx',
   // The REP, Home ward and patient row searches inside the tabs of Monitor IPD, under its date filter search-card.
   'app/(app)/money/ipd/ipd-dashboard.tsx',
+  'app/(app)/money/ipd/ipd-overview.tsx',
   // The รายชื่อผู้รับบริการ search of Monitor กายภาพบำบัด, under its date filter search-card.
   'app/(app)/money/physio/physio-dashboard.tsx']);
 const filterForms = [/method="get"/, /type="search"/, /className="(?:leave|lab|money-date)-filter"/];
