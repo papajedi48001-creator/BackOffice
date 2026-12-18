@@ -75,7 +75,7 @@ export const ipdUploadSchema = z.object({
 }).strict();
 export type IpdUpload = z.infer<typeof ipdUploadSchema>;
 
-// monitor แพทย์แผนไทย labels (here so client components can show them; the rules live in core `ttm-rules`).
+// Monitor แพทย์แผนไทย labels (here so client components can show them; the rules live in core `ttm-rules`).
 /** กลุ่มสิทธิ in the order of the กลุ่มงาน daily report. */
 export const TTM_RIGHT_GROUPS = {
   ofc: 'สิทธิข้าราชการ',

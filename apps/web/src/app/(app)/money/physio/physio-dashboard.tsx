@@ -15,12 +15,12 @@ const PERIODS: Record<PhysioPeriodType, string> = { day: 'รายวัน', m
 const KIND_NAMES: Record<PhysioItemKind, string> = { manual: 'Manual Therapy', modality: 'Modality', opd_fee: 'ค่าบริการ OPD', drug: 'ยา/เวชภัณฑ์' };
 const HOSPITAL = 'โรงพยาบาลวาริชภูมิ';
 
-/** monitor กายภาพบำบัด: the dashboard (แบบ A2) under the date card, then the แพทย์แผนไทย-style report of แผนก 015. */
+/** Monitor กายภาพบำบัด: the dashboard (แบบ A2) under the date card, then the แพทย์แผนไทย-style report of แผนก 015. */
 export function PhysioDashboard({ start, end, presets, afterFrom, showConnectionLink, outcome, satisfaction }: PhysioDashboardProps) {
   const summary = outcome.kind === 'data' ? outcome.summary : null;
   const single = start === end;
   return <section className="money-ttm money-physio">
-    <h2 className="visually-hidden">monitor กายภาพบำบัด</h2>
+    <h2 className="visually-hidden">Monitor กายภาพบำบัด</h2>
     <TtmFilter key={`filter-${start}|${end}`} path="/money/physio" start={start} end={end} presets={presets} />
     {summary && summary.visits > 0 && <PhysioHero key={`hero-${start}|${end}`} summary={summary} satisfaction={satisfaction} />}
     <header className="ttm-banner">

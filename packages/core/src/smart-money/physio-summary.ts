@@ -1,5 +1,5 @@
 /**
- * monitor กายภาพบำบัด: visits of แผนก 015 read live from HOSxP, summed the way the แพทย์แผนไทย page sums its visits (สิทธิ groups,
+ * Monitor กายภาพบำบัด: visits of แผนก 015 read live from HOSxP, summed the way the แพทย์แผนไทย page sums its visits (สิทธิ groups,
  * IPD, นอกเวลา, ปีงบ) plus the dashboard numbers (top diagnoses, workload, equipment, payer mix).
  */
 

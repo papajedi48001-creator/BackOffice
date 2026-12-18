@@ -16,6 +16,6 @@ export const ttmService = (database: Database) => { const settings = hosxpSettin
 export const herbService = (database: Database) => { const settings = hosxpSettings(database); return new HerbService(() => settings.resolve(), readHerb); };
 /** Monitor Instrument OFC: visits read live from HOSxP (READ ONLY) matched to the stored OFC REP and Statement. */
 export const ofcService = (database: Database) => { const settings = hosxpSettings(database); return new OfcService(database, () => settings.resolve(), readOfc); };
-/** monitor กายภาพบำบัด: แผนก 015 read live from HOSxP over the same connection, in a READ ONLY transaction. */
+/** Monitor กายภาพบำบัด: แผนก 015 read live from HOSxP over the same connection, in a READ ONLY transaction. */
 export const physioService = (database: Database) => { const settings = hosxpSettings(database); return new PhysioService(() => settings.resolve(), readPhysio); };
 export const ipdService = (database: Database) => { const settings = hosxpSettings(database); return new IpdService(database, () => settings.resolve(), readIpdNames); };

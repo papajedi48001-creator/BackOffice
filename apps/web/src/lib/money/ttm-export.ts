@@ -1,4 +1,4 @@
-/** ดาวน์โหลด Excel of monitor แพทย์แผนไทย: SheetJS loads only when the button is clicked. */
+/** ดาวน์โหลด Excel of Monitor แพทย์แผนไทย: SheetJS loads only when the button is clicked. */
 import { ttmExportFileName, type TtmExportBook } from './ttm-views';
 
 export async function downloadTtmExport(book: TtmExportBook, start: string, end: string): Promise<void> {
