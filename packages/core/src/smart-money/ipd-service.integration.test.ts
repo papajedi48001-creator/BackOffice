@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AccessSubject, NhsoCell } from '@backoffice/contracts';
 import { createDatabase, runMigrations } from '@backoffice/db';
 import type { HosxpConnection } from '../holidays/hosxp-settings-service';
-import { IpdService, type IpdNameReader } from './ipd-service';
+import { IpdService, type IpdAdmissionReader, type IpdNameReader } from './ipd-service';
 import { MoneyMemberService } from './money-member-service';
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -27,10 +27,14 @@ const stmFile = { fileName: 'STM_11093_IPUCS256810_01.xls', sheets: {
 } };
 const connection = { host: 'hosxp' } as unknown as HosxpConnection;
 const names: IpdNameReader = async (_connection, ans) => ans.filter((an) => an === '690002494').map((an) => ({ an, hn: '000000001', name: 'นาย ทดสอบ หนึ่ง' }));
+const admissions: IpdAdmissionReader = async (_connection, start) => (start > '2026-09-30' ? [] : [
+  { an: '690002494', hn: '000000001', name: 'นาย ทดสอบ หนึ่ง', dischargeDate: '2026-09-07', province: '47' },
+  { an: '690002999', hn: '000000009', name: 'นาง ยังไม่ส่ง', dischargeDate: '2026-09-20', province: '40' }
+]);
 
 describeWithDatabase('IpdService against MariaDB', () => {
   const database = databaseUrl ? createDatabase(databaseUrl) : undefined as never;
-  const service = new IpdService(database, async () => connection, names);
+  const service = new IpdService(database, async () => connection, names, admissions);
   let manager: string; let viewer: string; let outsider: string;
   const insertPerson = async (name: string) => {
     const id = randomUUID();
@@ -73,6 +77,8 @@ describeWithDatabase('IpdService against MariaDB', () => {
     expect(loaded.names).toBe('ok');
     expect(loaded.summary.admissions.map((row) => [row.an, row.hn, row.name, row.status])).toEqual([['690002494', '000000001', 'นาย ทดสอบ หนึ่ง', 'paid'], ['690002495', '', '', 'waiting']]);
     expect(loaded.summary.stm).toMatchObject({ cases: 1, total: 1812.87, salaryDeduct: 500, net: 1312.87 });
+    expect(loaded.overview.rows.map((row) => [row.an, row.status, row.group, row.inHosxp])).toEqual([['690002999', 'unsent', 'outside', true], ['690002494', 'paid', 'inside', true], ['690002495', 'waiting', 'homeward', false]]);
+    expect(loaded.overview.total).toMatchObject({ base: 2, hosxp: 2, rep: 2, stm: 1, unsent: 1, paid: 1812.87 });
     expect(loaded.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     const outside = await service.load(subject(viewer, null), '2026-10-01', '2026-10-31');
     expect(outside.ok && outside.summary.admissions).toEqual([]);
@@ -80,10 +86,10 @@ describeWithDatabase('IpdService against MariaDB', () => {
   });
 
   it('still shows the money when HOSxP is not set up or fails', async () => {
-    const none = await new IpdService(database, async () => null, names).load(subject(viewer, null), '2026-09-01', '2026-09-30');
+    const none = await new IpdService(database, async () => null, names, admissions).load(subject(viewer, null), '2026-09-01', '2026-09-30');
     expect(none.ok && [none.names, none.summary.admissions.length]).toEqual(['not-configured', 2]);
-    const failing: IpdNameReader = async () => { throw Object.assign(new Error('connect to secret-host'), { code: 'ECONNREFUSED' }); };
-    const failed = await new IpdService(database, async () => connection, failing).load(subject(viewer, null), '2026-09-01', '2026-09-30');
-    expect(failed.ok && [failed.names, failed.summary.admissions[0]?.name]).toEqual(['failed', '']);
+    const failing: IpdAdmissionReader = async () => { throw Object.assign(new Error('connect to secret-host'), { code: 'ECONNREFUSED' }); };
+    const failed = await new IpdService(database, async () => connection, names, failing).load(subject(viewer, null), '2026-09-01', '2026-09-30');
+    expect(failed.ok && [failed.names, failed.summary.admissions[0]?.name, failed.overview.hosxp, failed.overview.total.base]).toEqual(['failed', '', 'failed', 2]);
   });
 });

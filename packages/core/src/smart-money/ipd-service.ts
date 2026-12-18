@@ -3,13 +3,16 @@ import { ipdUploadSchema, type AccessSubject, type IpdUpload } from '@backoffice
 import type { Database } from '@backoffice/db';
 import type { HosxpConnection } from '../holidays/hosxp-settings-service';
 import { ipdFileKind, parseIpdRep, parseIpdStm, type IpdRepLine, type IpdStmDoc, type IpdStmLine } from './ipd-report';
+import { ipdOverview, type IpdHosxpAdmission, type IpdOverview } from './ipd-overview';
 import { summarizeIpd, type IpdSummary } from './ipd-summary';
 import { canManageMoney, loadMoneyMember, moneyCan } from './money-access';
 import { moneyAudit } from './money-db';
 
 export type IpdNameReader = (connection: HosxpConnection, ans: string[]) => Promise<{ an: string; hn: string; name: string }[]>;
-/** `names` says whether ชื่อ-สกุล and HN could be read from HOSxP; the money figures show either way. */
-export type IpdLoad = { ok: true; summary: IpdSummary; updatedAt: string | null; names: 'ok' | 'not-configured' | 'failed' } | { ok: false; code: 'FORBIDDEN' };
+/** UC admissions discharged in the range, from HOSxP. */
+export type IpdAdmissionReader = (connection: HosxpConnection, start: string, end: string) => Promise<IpdHosxpAdmission[]>;
+/** `names` says whether HOSxP (names, HN and the UC admissions of the overview) could be read; the money figures show either way. */
+export type IpdLoad = { ok: true; summary: IpdSummary; overview: IpdOverview; updatedAt: string | null; names: 'ok' | 'not-configured' | 'failed' } | { ok: false; code: 'FORBIDDEN' };
 export type IpdUploadResult =
   | { ok: true; kind: 'rep' | 'stm'; rows: number; replaced: boolean }
   | { ok: false; code: 'FORBIDDEN' }
@@ -35,6 +38,7 @@ export class IpdService {
     private readonly database: Database,
     private readonly resolveConnection: () => Promise<HosxpConnection | null>,
     private readonly nameReader: IpdNameReader,
+    private readonly admissionReader: IpdAdmissionReader,
     private readonly createId: () => string = randomUUID
   ) {}
 
@@ -86,7 +90,7 @@ export class IpdService {
     });
   }
 
-  /** The page for one range of วันจำหน่าย: REP and Statement rows, the Statements they belong to, and names from HOSxP. */
+  /** The page for one range of วันจำหน่าย: REP and Statement rows, the Statements they belong to, and from HOSxP the UC admissions and names. */
   async load(subject: AccessSubject, start: string, end: string): Promise<IpdLoad> {
     if (!subject.personId) return { ok: false, code: 'FORBIDDEN' };
     if (!canManageMoney(subject) && !moneyCan(await loadMoneyMember(this.database, subject.personId), false, 'ipd')) return { ok: false, code: 'FORBIDDEN' };
@@ -110,21 +114,27 @@ export class IpdService {
     }
     const ans = [...new Set([...reps.map((line) => line.an), ...stms.map((line) => line.an)])].filter(Boolean);
     const people = new Map<string, { hn: string; name: string }>();
+    let hosxp: IpdHosxpAdmission[] = [];
     let names: 'ok' | 'not-configured' | 'failed' = 'ok';
-    if (ans.length) {
-      try {
-        const connection = await this.resolveConnection();
-        if (!connection) names = 'not-configured';
-        else for (const row of await this.nameReader(connection, ans)) people.set(row.an, { hn: row.hn, name: row.name });
-      } catch (error) {
-        // The driver's message can name the host and user, so only its code is logged.
-        const code = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code?: unknown }).code) : 'UNKNOWN';
-        console.error('[smart-money] ipd HOSxP read failed', code);
-        names = 'failed';
+    try {
+      const connection = await this.resolveConnection();
+      if (!connection) names = 'not-configured';
+      else {
+        hosxp = await this.admissionReader(connection, start, end);
+        for (const row of hosxp) people.set(row.an, { hn: row.hn, name: row.name });
+        const missing = ans.filter((an) => !people.has(an));
+        if (missing.length) for (const row of await this.nameReader(connection, missing)) people.set(row.an, { hn: row.hn, name: row.name });
       }
+    } catch (error) {
+      // The driver's message can name the host and user, so only its code is logged.
+      const code = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code?: unknown }).code) : 'UNKNOWN';
+      console.error('[smart-money] ipd HOSxP read failed', code);
+      names = 'failed';
+      hosxp = [];
     }
     const latest = await this.database.query<{ at: Date | string | null }>('SELECT MAX(uploaded_at) AS at FROM (SELECT uploaded_at FROM money_ipd_rep UNION ALL SELECT uploaded_at FROM money_ipd_stm_doc) uploads');
     const at = latest[0]?.at ?? null;
-    return { ok: true, summary: summarizeIpd(reps, stms, docs, people), updatedAt: at ? instant(at) : null, names };
+    const summary = summarizeIpd(reps, stms, docs, people);
+    return { ok: true, summary, overview: ipdOverview(summary.admissions, hosxp, names), updatedAt: at ? instant(at) : null, names };
   }
 }

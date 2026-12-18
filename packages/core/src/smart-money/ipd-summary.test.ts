@@ -68,7 +68,7 @@ describe('summarizeIpd', () => {
       ['A4', 'waiting', 90, null, '']
     ]);
     expect(s.admissions.find((row) => row.an === 'A1')).toMatchObject({ hn: '000000001', group: 'inside', repNos: ['690900337'], periods: ['IPUCS256810_01'], claim: 1000 });
-    expect(s.admissions.find((row) => row.an === 'B1')).toMatchObject({ group: null, claim: 2000, adjrw2: 1, drg: '' });
+    expect(s.admissions.find((row) => row.an === 'B1')).toMatchObject({ group: 'outside', claim: 2000, adjrw2: 1, drg: '' });
     expect(s.admissions.find((row) => row.an === 'A3')?.errors).toEqual(['C438']);
   });
 

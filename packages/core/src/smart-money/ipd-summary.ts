@@ -78,7 +78,7 @@ export function summarizeIpd(allReps: readonly IpdRepLine[], stms: readonly IpdS
       an, hn: person?.hn ?? '', name: person?.name ?? '', admitDate: r?.admitDate ?? first?.admitDate ?? '', dischargeDate: r?.dischargeDate ?? first?.dischargeDate ?? '',
       drg: r?.drg ?? '', adjrw2: r ? r.adjrw2 : r4(sum(s, (line) => line.adjrw2)), claim: r ? r.claim : r2(sum(s, (line) => line.claim)),
       repNet: r ? r.net : null, stmTotal: s.length ? r2(sum(s, (line) => line.total)) : null,
-      status: s.length ? 'paid' : r?.error ? 'error' : 'waiting', group: r ? ipdGroup(r.remark, r.rate) : null,
+      status: s.length ? 'paid' : r?.error ? 'error' : 'waiting', group: r ? ipdGroup(r.remark, r.rate) : first ? ipdGroup('', first.rate) : null,
       errors: r?.error ? [r.error] : [], repNos: r ? [r.repNo] : [], periods: [...new Set(s.map((line) => ipdPeriod(line.docNo)))]
     };
   }).sort((a, b) => b.dischargeDate.localeCompare(a.dischargeDate) || a.an.localeCompare(b.an));
