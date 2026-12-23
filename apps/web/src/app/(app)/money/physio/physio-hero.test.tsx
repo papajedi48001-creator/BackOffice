@@ -82,9 +82,12 @@ describe('PhysioHero', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const recoverable: unknown[] = [];
-    await act(async () => { hydrateRoot(host, <PhysioHero summary={summary} />, { onRecoverableError: (error) => recoverable.push(error) }); });
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => { root = hydrateRoot(host, <PhysioHero summary={summary} />, { onRecoverableError: (error) => recoverable.push(error) }); });
     expect(recoverable).toEqual([]);
     expect(errors).not.toHaveBeenCalled();
+    // Unmount so the count-up animation stops before the test environment is torn down.
+    act(() => root?.unmount());
     errors.mockRestore(); vi.unstubAllGlobals(); host.remove();
   });
 });
