@@ -1,11 +1,12 @@
 'use client';
 
 import { useRef, useState, type CSSProperties } from 'react';
-import type { IpdGroup, IpdOverview as Overview, IpdOverviewRow, IpdOverviewStatus, IpdOverviewTotals } from '@backoffice/core';
+import type { IpdDaily as Daily, IpdGroup, IpdOverview as Overview, IpdOverviewRow, IpdOverviewStatus, IpdOverviewTotals } from '@backoffice/core';
 import { GroupedBarChart } from '../../../../components/grouped-bar-chart';
 import { formatBangkokDate } from '../../../../lib/bangkok-time';
 import { IPD_OVERVIEW_GROUPS, IPD_OVERVIEW_STATUS, ipdBaht, ipdMonth, ipdRw, ipdShare } from '../../../../lib/money/ipd-views';
 import { int } from '../fdh/fdh-shared';
+import { IpdDaily } from './ipd-daily';
 
 type Pick = 'all' | IpdGroup;
 const cmi = (t: IpdOverviewTotals) => (t.base ? t.adjrw2 / t.base : 0);
@@ -17,7 +18,7 @@ const STATUS_TONE: Readonly<Record<IpdOverviewStatus, string>> = { paid: 'paid',
  * ภาพรวม of Monitor IPD, laid out like the Gemini dashboard: กลุ่มสิทธิ tabs that filter the whole view, the STM total, three
  * group cards, six figures, three charts, the summary table and the AN reconcile list. AN (HOSxP) is the 100% base.
  */
-export function IpdOverview({ o, start, end }: { o: Overview; start: string; end: string }) {
+export function IpdOverview({ o, daily, start, end }: { o: Overview; daily: Daily | null; start: string; end: string }) {
   const [pick, setPick] = useState<Pick>('all');
   const [status, setStatus] = useState<'' | IpdOverviewStatus>('');
   const [query, setQuery] = useState('');
@@ -79,6 +80,8 @@ export function IpdOverview({ o, start, end }: { o: Overview; start: string; end
       <div className="ipdo-kpi is-paid"><span>ยอดชดเชยรวม (STM)</span><strong>{ipdBaht(t.paid)}</strong><small><span>อัตราชดเชย</span><em>{ipdShare(t.paid, t.claim, 2)}</em></small></div>
       <div className="ipdo-kpi is-rw"><span>ผลรวม AdjRW2</span><strong>{ipdRw(t.adjrw2)}</strong><small><span>CMI เฉลี่ย</span><em>{ipdRw(cmi(t))}</em></small></div>
     </section>
+
+    <IpdDaily d={daily} start={start} end={end} />
 
     <div className="ipdo-charts">
       <section className="imc-block" aria-labelledby="ipdo-c1"><h4 id="ipdo-c1">เปรียบเทียบยอด AN แยกตามกลุ่มสิทธิ</h4><p className="money-note">จำนวน AN: HOSxP vs REP vs STM</p>

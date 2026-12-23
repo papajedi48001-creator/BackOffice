@@ -12,5 +12,5 @@ export default async function IpdPage({ searchParams }: { searchParams: Promise<
   const data = await loadIpdPage(context.database, context.session, await searchParams);
   if (!data.loaded) return <MoneyPageMessage title={TITLE} reason="forbidden" />;
   return <IpdDashboard start={data.start} end={data.end} presets={data.presets} canManage={context.manages}
-    summary={data.loaded.summary} overview={data.loaded.overview} updatedAt={data.loaded.updatedAt} names={data.loaded.names} />;
+    summary={data.loaded.summary} overview={data.loaded.overview} daily={data.loaded.daily} updatedAt={data.loaded.updatedAt} names={data.loaded.names} />;
 }
