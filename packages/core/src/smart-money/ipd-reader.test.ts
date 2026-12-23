@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isReadOnlySelect } from './hosxp-read-only';
-import { ipdAdmissionQuery, ipdNameQuery } from './ipd-reader';
+import { ipdAdmissionQuery, ipdDailyQueries, ipdNameQuery } from './ipd-reader';
 
 describe('ipdNameQuery', () => {
   it('reads HN and name by AN from ipt and patient with every AN bound', () => {
@@ -26,5 +26,17 @@ describe('ipdAdmissionQuery', () => {
     expect(sql).toContain('pt.hipdata_code IN (?, ?, ?)');
     expect(sql).toContain('p.chwpart');
     expect(sql).not.toContain('2025-10-01');
+  });
+});
+
+describe('ipdDailyQueries', () => {
+  it('reads wards and the admissions of today, still in, or discharged in the range, with dates bound', () => {
+    const { wards, patients } = ipdDailyQueries('2026-12-23', '2025-10-01', '2026-09-30');
+    expect(isReadOnlySelect(wards.sql)).toBe(true);
+    expect(wards.sql).toContain('SELECT ward, name, bedcount, ward_active FROM ward');
+    expect(isReadOnlySelect(patients.sql)).toBe(true);
+    expect(patients.sql).toContain('i.ipt_summary_status_id');
+    expect(patients.sql).toContain('WHERE i.regdate = ? OR i.dchdate = ? OR i.dchdate IS NULL OR i.dchdate BETWEEN ? AND ?');
+    expect(patients.params).toEqual(['2026-12-23', '2026-12-23', '2025-10-01', '2026-09-30']);
   });
 });
