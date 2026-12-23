@@ -28,6 +28,8 @@ GRANT SELECT ON ovst TO 'backoffice_api'@'%';
 GRANT SELECT ON ovstdiag TO 'backoffice_api'@'%';
 GRANT SELECT ON patient TO 'backoffice_api'@'%';
 GRANT SELECT ON vn_stat TO 'backoffice_api'@'%';
+-- Monitor IPD ภาพรวมผู้ป่วยในประจำวัน: จำนวนเตียงและชื่อหอผู้ป่วย
+GRANT SELECT ON ward TO 'backoffice_api'@'%';
 
 -- Mapping สิทธิ / ผูกผังบัญชี (also read by ทันตกรรม). Writes go only to the two mapping tables.
 GRANT SELECT ON paccount TO 'backoffice_api'@'%';

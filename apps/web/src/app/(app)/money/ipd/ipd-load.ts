@@ -17,6 +17,6 @@ export async function loadIpdPage(database: Database, subject: AccessSubject, pa
   const lastYear = presets.find((preset) => preset.label === 'ปีงบที่แล้ว')!;
   const asked = one(params.start) || one(params.end);
   const { start, end } = asked ? ttmRange({ start: one(params.start), end: one(params.end) }, today) : lastYear;
-  const loaded = await ipdService(database).load(subject, start, end);
+  const loaded = await ipdService(database).load(subject, start, end, today);
   return { start, end, presets, loaded: loaded.ok ? loaded : null };
 }

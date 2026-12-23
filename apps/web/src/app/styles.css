@@ -1741,6 +1741,37 @@ h2.chat-window-title { cursor: default; }
 .ipdo-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: #64748b; margin: 10px 0 0; }
 .ipdo-foot em { font-style: normal; font-weight: 600; border-radius: 8px; padding: 2px 10px; }
 .ipdo-foot em.is-rw { background: #f5f3ff; color: #6d28d9; } .ipdo-foot em.is-stm { background: #ecfdf5; color: #047857; }
+/* Monitor IPD ภาพรวมผู้ป่วยในประจำวัน. */
+.ipdd { margin: 0; }
+.ipdd-live { border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857; border-radius: 999px; padding: 3px 12px; font-weight: 600; font-size: .85rem; white-space: nowrap; }
+.ipdd-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.ipdd-card { min-width: 0; border-radius: 14px; padding: 14px 16px; border: 1px solid; }
+.ipdd-card.is-admit { background: #f5f8ff; border-color: #dbe4ff; } .ipdd-card.is-admit h5 { color: #1d4ed8; }
+.ipdd-card.is-discharge { background: #f0fdf6; border-color: #bbf7d0; } .ipdd-card.is-discharge h5 { color: #047857; }
+.ipdd-card.is-active { background: #f0fdfa; border-color: #99f6e4; } .ipdd-card.is-active h5 { color: #0f766e; }
+.ipdd-card.is-chart { background: #fffbeb; border-color: #fde68a; } .ipdd-card.is-chart h5 { color: #92400e; }
+.ipdd-card h5 { margin: 0 0 6px; font-size: .95rem; }
+.ipdd-card strong { display: block; font-size: 2rem; line-height: 1.2; }
+.ipdd-card strong small { font-size: .9rem; font-weight: 400; color: #64748b; margin-left: 6px; }
+.ipdd-card ul { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid rgba(15, 23, 42, .08); }
+.ipdd-card ul.is-plain { border: 0; padding: 0; margin: 0; }
+.ipdd-card li { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; margin: 4px 0; }
+.ipdd-card li i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+.ipdd-card i.is-inside { background: #10b981; } .ipdd-card i.is-outside { background: #3b82f6; } .ipdd-card i.is-homeward { background: #a855f7; } .ipdd-card i.is-refer { background: #f59e0b; }
+.ipdd-bar { display: block; height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin: 8px 0; }
+.ipdd-bar > span { display: block; height: 100%; width: var(--w); background: #0f766e; }
+.ipdd-bar.is-split { background: #fbbf24; } .ipdd-bar.is-split > span { background: #10b981; }
+.ipdd-sub { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: .8rem; color: #64748b; } .ipdd-sub b { color: #d97706; }
+.ipdd-over { display: flex; justify-content: space-between; gap: 8px; background: #fff1f2; border: 1px solid #fecdd3; color: #be123c; border-radius: 8px; padding: 3px 8px; font-size: .85rem; margin: 6px 0 0; }
+.ipdd-head { margin-top: 16px; }
+.ipdd-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; } .ipdd-legend span { border: 1px solid; border-radius: 8px; padding: 2px 10px; font-size: .8rem; }
+.ipdd-legend .is-good, .ipdd-grade.is-good { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.ipdd-legend .is-fair, .ipdd-grade.is-fair { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+.ipdd-legend .is-poor, .ipdd-grade.is-poor { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+.ipdd-grade { display: inline-block; border: 1px solid; border-radius: 999px; padding: 1px 9px; font-size: .8rem; font-weight: 600; }
+.ipdd-done { color: #047857; } .ipdd-pending { color: #d97706; } .ipdd-late { color: #be123c; }
+@media (max-width: 1100px) { .ipdd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ipdd-cards { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1100px) { .ipdo-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ipdo-charts, .ipdo-groups { grid-template-columns: minmax(0, 1fr); } .ipdo-minis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .ipdo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .ipdo-group { transition: none; } }

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ipdOverview, summarizeIpd, ttmPresets, type IpdRepLine, type IpdStmLine } from '@backoffice/core';
+import { ipdDaily, ipdOverview, summarizeIpd, ttmPresets, type IpdRepLine, type IpdStmLine } from '@backoffice/core';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 import { IpdDashboard, type IpdDashboardProps } from './ipd-dashboard';
@@ -133,5 +133,37 @@ describe('IpdDashboard', () => {
     expect(screen.getByText('ไม่พบผู้ป่วยใน UC จาก HOSxP, REP หรือ Statement ที่จำหน่ายในช่วงวันที่ที่เลือก')).toBeInTheDocument();
     render(<IpdDashboard {...base} names="failed" overview={ipdOverview(summary.admissions, [], 'failed')} />);
     expect(screen.getByText('อ่านข้อมูลผู้ป่วยในจาก HOSxP ไม่สำเร็จ ยอด AN (HOSxP) จึงใช้จำนวน AN ใน REP / Statement แทน')).toBeInTheDocument();
+  });
+});
+
+describe('IpdDashboard ภาพรวมผู้ป่วยในประจำวัน', () => {
+  const daily = ipdDaily({
+    wards: [{ ward: '01', name: 'หอผู้ป่วยในชาย', beds: 10, active: true }, { ward: '09', name: 'Home ward', beds: 5, active: true }],
+    patients: [
+      { an: 'T1', ward: '01', province: '47', regdate: '2026-12-23', dchdate: '', dchtype: '', summary: '' },
+      { an: 'T2', ward: '09', province: '47', regdate: '2026-12-23', dchdate: '', dchtype: '', summary: '' },
+      { an: 'T3', ward: '01', province: '40', regdate: '2026-12-01', dchdate: '2026-12-23', dchtype: '4', summary: '3' },
+      { an: 'T4', ward: '01', province: '47', regdate: '2026-11-20', dchdate: '2026-12-01', dchtype: '1', summary: '1' }
+    ]
+  }, '2026-12-23');
+
+  it('shows today’s cards and the chart summaries by ward between the six figures and the charts', () => {
+    render(<IpdDashboard {...base} daily={daily} />);
+    const section = screen.getByRole('region', { name: 'ภาพรวมผู้ป่วยในประจำวัน' });
+    expect(section).toHaveTextContent('ข้อมูล ณ วันที่ 23 ธ.ค. 2569');
+    expect(section).toHaveTextContent('Admit ภายในวัน2ราย');
+    expect(section).toHaveTextContent('ส่งต่อ Refer1 ราย');
+    expect(section).toHaveTextContent('อัตราครองเตียง (10 เตียง)10.0%');
+    expect(section).toHaveTextContent('เตียงว่างพร้อมรับ: 9 เตียง');
+    expect(section).toHaveTextContent('เกินกำหนด (>14 วัน)1 ราย (สะสม)');
+    expect(within(section).getByRole('table', { name: 'การสรุปชาร์ตรายหอผู้ป่วย' }).querySelector('tbody')?.textContent).toBe('หอผู้ป่วยในชาย210150.0%เร่งรัด');
+    const kpis = screen.getByRole('region', { name: 'สรุปการชนข้อมูล' });
+    expect(kpis.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(section.compareDocumentPosition(screen.getByRole('heading', { name: 'เปรียบเทียบยอด AN แยกตามกลุ่มสิทธิ' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('says so when the daily figures could not be read from HOSxP', () => {
+    render(<IpdDashboard {...base} daily={null} />);
+    expect(screen.getByRole('region', { name: 'ภาพรวมผู้ป่วยในประจำวัน' })).toHaveTextContent('อ่านข้อมูลประจำวันจาก HOSxP ไม่สำเร็จ');
   });
 });

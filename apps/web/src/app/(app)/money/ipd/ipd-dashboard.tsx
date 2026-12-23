@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { IpdAdmission, IpdOverview as IpdOverviewData, IpdStatus, IpdSummary, TtmPreset } from '@backoffice/core';
+import type { IpdAdmission, IpdDaily, IpdOverview as IpdOverviewData, IpdStatus, IpdSummary, TtmPreset } from '@backoffice/core';
 import { GroupedBarChart } from '../../../../components/grouped-bar-chart';
 import { formatBangkokDate, formatBangkokDateTime } from '../../../../lib/bangkok-time';
 import { IPD_GROUPS, IPD_STATUS, IPD_STATUS_ORDER, ipdRate, ipdRw } from '../../../../lib/money/ipd-views';
@@ -11,7 +11,7 @@ import { TtmFilter } from '../ttm/ttm-filter';
 import { IpdOverview } from './ipd-overview';
 import { IpdUpload } from './ipd-upload';
 
-export interface IpdDashboardProps { start: string; end: string; presets: readonly TtmPreset[]; canManage: boolean; summary: IpdSummary; overview: IpdOverviewData; updatedAt: string | null; names: 'ok' | 'not-configured' | 'failed' }
+export interface IpdDashboardProps { start: string; end: string; presets: readonly TtmPreset[]; canManage: boolean; summary: IpdSummary; overview: IpdOverviewData; daily?: IpdDaily | null; updatedAt: string | null; names: 'ok' | 'not-configured' | 'failed' }
 
 type Tab = 'overview' | 'groups' | 'stm' | 'homeward' | 'admissions';
 const day = (date: string) => (date ? formatBangkokDate(date) : '-');
@@ -23,7 +23,7 @@ const has = (text: string, query: string) => text.toLowerCase().includes(query.t
  * Monitor IPD: ผู้ป่วยใน UC จาก REP e-Claim เทียบ Statement (IPUCS) ตามช่วงวันจำหน่าย, laid out like the Gemini page it replaces:
  * ภาพรวม · แยกกลุ่มกองทุน (REP) · รายงาน STM · Home ward, plus สถานะรายผู้ป่วย. ผู้ดูแล Smart Money also get นำเข้า REP / Statement.
  */
-export function IpdDashboard({ start, end, presets, canManage, summary, overview, updatedAt, names }: IpdDashboardProps) {
+export function IpdDashboard({ start, end, presets, canManage, summary, overview, daily = null, updatedAt, names }: IpdDashboardProps) {
   const router = useRouter();
   const empty = overview.rows.length === 0;
   return <section className="money-ttm money-ipd">
@@ -36,11 +36,11 @@ export function IpdDashboard({ start, end, presets, canManage, summary, overview
     </header>
     {empty
       ? <>{names !== 'ok' && <p className="money-alert" role="status">{names === 'failed' ? 'อ่านข้อมูลผู้ป่วยในจาก HOSxP ไม่สำเร็จ' : 'ยังไม่ได้ตั้งค่าการเชื่อมต่อ HOSxP'}</p>}<p className="money-empty">ไม่พบผู้ป่วยใน UC จาก HOSxP, REP หรือ Statement ที่จำหน่ายในช่วงวันที่ที่เลือก</p></>
-      : <IpdBody key={`body-${start}|${end}`} summary={summary} overview={overview} start={start} end={end} />}
+      : <IpdBody key={`body-${start}|${end}`} summary={summary} overview={overview} daily={daily} start={start} end={end} />}
   </section>;
 }
 
-function IpdBody({ summary: s, overview, start, end }: { summary: IpdSummary; overview: IpdOverviewData; start: string; end: string }) {
+function IpdBody({ summary: s, overview, daily, start, end }: { summary: IpdSummary; overview: IpdOverviewData; daily: IpdDaily | null; start: string; end: string }) {
   const [tab, setTab] = useState<Tab>('overview');
   const homeward = s.admissions.filter((row) => row.group === 'homeward');
   const tabs: [Tab, string][] = [['overview', 'ภาพรวม'], ['groups', 'แยกกลุ่มกองทุน (REP)'], ['stm', 'รายงาน STM'], ['homeward', `Home ward (${int(homeward.length)} ราย)`], ['admissions', 'รายผู้ป่วย']];
@@ -49,7 +49,7 @@ function IpdBody({ summary: s, overview, start, end }: { summary: IpdSummary; ov
       {tabs.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'is-active' : ''} onClick={() => setTab(key)}>{label}</button>)}
     </div>
     <div role="tabpanel">
-      {tab === 'overview' && <IpdOverview o={overview} start={start} end={end} />}
+      {tab === 'overview' && <IpdOverview o={overview} daily={daily} start={start} end={end} />}
       {tab === 'groups' && <Groups s={s} />}
       {tab === 'stm' && <Statement s={s} />}
       {tab === 'homeward' && <Homeward rows={homeward} />}
